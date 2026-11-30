@@ -11,11 +11,11 @@ Every word a participant sees or receives comes from this file. Edit it freely. 
 
 ## Welcome · `welcome`
 
-# Hi {first}, thanks for helping test a new app
+# Hi {first}, thanks for helping test the membership card site
 
-You'll try an early version of a phone app, then answer five short questions. It takes about 10 to 15 minutes.
+You'll try an early version of a site, then answer five short questions. It takes about 10 minutes.
 
-There are no wrong answers. We're testing the app, not you. If something is confusing, that's exactly what we need to know.
+There are no wrong answers. We're testing the site, not you. If something is confusing, that's exactly what we need to know.
 
 → Get started
 
@@ -25,8 +25,8 @@ There are no wrong answers. We're testing the app, not you. If something is conf
 
 This is a **wireframe**: a clickable sketch of an app. It's rough on purpose (gray, hand-lettered, marked DRAFT) so it's easy to change after we hear from you.
 
-- Nothing is real. No card is created, and nothing you type leaves this test.
-- Some buttons don't do anything yet. If you tap one and nothing happens, just try something else.
+- Nothing is real, and nothing you type leaves this test.
+- A few buttons don't do anything, but most do. Feel free to click around and explore.
 - We want to learn what makes sense and what doesn't before we build the real thing.
 
 → Next
