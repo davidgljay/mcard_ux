@@ -4,8 +4,9 @@ Self-guided user tests of the wallet prototype: per-person links, optional camer
 Plans and setup guide live in the card_protocol repo: `plans/ux-test-harness-*.md` and `plans/ux-test-harness-cloudflare-setup.md`. Wording: [`COPY.md`](COPY.md)
 
 ```
-public/            static pages: test page (/t/<token> → test.html), admin (/admin), prototype + vendor (built)
-functions/api/     Pages Functions: session/* (participant uploads) and admin/* (Access-protected)
+src/worker.js      Worker entry: routes /api/* to the handlers and /t/<token> to the test page; everything else is a static file
+public/            static pages: test page, admin (/admin), prototype + vendor (built)
+functions/api/     request handlers: session/* (participant uploads) and admin/* (Access-protected)
 lib/               shared server code: emails, admin check, R2 helpers
 migrations/        D1 schema
 scripts/copy.mjs   COPY.md → public/copy.json + lib/copy.json
@@ -19,17 +20,18 @@ npm install
 ./build.sh
 npx wrangler d1 migrations apply ux_harness --local
 printf 'ADMIN_LOCAL=1\nNOTIFY_EMAIL=you@example.com\nFROM_EMAIL=UX <ux@mail.membershipcard.io>\n' > .dev.vars   # never commit
-npx wrangler pages dev public --port 8788
+npx wrangler dev --port 8788
 ```
 
 Open http://localhost:8788/admin/ to make a link, then open the link. Without `RESEND_API_KEY`, emails are printed to the terminal instead of sent.
 
-## Deploy (Cloudflare Pages, Git-connected)
+## Deploy (Cloudflare Worker, Git-connected)
 
-- Root directory: `ux-harness` · Build command: `npm ci && ./build.sh` · Output: `public` · Production branch: `main`
-- First deploy only: `npx wrangler d1 migrations apply ux_harness --remote`
-- `wrangler.toml` holds the bindings and `EMAIL_MODE`. Keep `EMAIL_MODE = "test"` until David approves real email (D21).
-- Secrets live only in the dashboard: `RESEND_API_KEY`. Plain variables there: `NOTIFY_EMAIL`, `FROM_EMAIL`; optionally `ACCESS_TEAM_DOMAIN` (e.g. `yourteam.cloudflareaccess.com`) and `ACCESS_AUD` so admin functions verify Access's signature too.
+- Workers Builds settings: root directory `ux-harness` · build command `npm ci && ./build.sh` · deploy command `npx wrangler deploy` · production branch `main`.
+- The Worker's name in Cloudflare must match `name` in `wrangler.toml` (`ux-harness`).
+- First deploy only: create the tables, from the D1 console (paste `migrations/0001_init.sql`) or `npx wrangler d1 migrations apply ux_harness --remote`.
+- `wrangler.toml` holds the bindings and `EMAIL_MODE`; `keep_vars = true` keeps dashboard variables. Keep `EMAIL_MODE = "test"` until David approves real email (D21).
+- Set in the dashboard only: `RESEND_API_KEY` (secret), `NOTIFY_EMAIL`, `FROM_EMAIL`; optionally `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` so admin handlers verify Access's signature too.
 
 ## What gets recorded
 

@@ -1,9 +1,16 @@
-# Cloudflare Pages project for the UX test harness (ux.membershipcard.io).
-# Bindings live here, so the dashboard shows them as managed by this file.
+# Cloudflare Worker for the UX test harness (ux.membershipcard.io).
+# Static files come from public/ (built by build.sh); src/worker.js handles /api/* and /t/*.
 # No secrets in this file: RESEND_API_KEY is set as a secret in the Cloudflare dashboard.
 name = "ux-harness"
+main = "src/worker.js"
 compatibility_date = "2026-11-01"
-pages_build_output_dir = "public"
+# Keep dashboard-set variables and secrets (NOTIFY_EMAIL, FROM_EMAIL, RESEND_API_KEY) on deploy.
+keep_vars = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/t/*"]
 
 [vars]
 # "test" sends every email to NOTIFY_EMAIL only (participant emails are redirected and labeled).
