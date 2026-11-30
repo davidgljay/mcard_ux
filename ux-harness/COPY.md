@@ -23,7 +23,7 @@ There are no wrong answers. We're testing the site, not you. If something is con
 
 # What you're about to see
 
-This is a **wireframe**: a clickable sketch of an app. It's rough on purpose (gray, hand-lettered, marked DRAFT) so it's easy to change after we hear from you.
+This is a **wireframe**: a clickable sketch of a site. It's rough on purpose (gray, hand-lettered, marked DRAFT) so it's easy to change after we hear from you.
 
 - Nothing is real, and nothing you type leaves this test.
 - A few buttons don't do anything, but most do. Feel free to click around and explore.
@@ -39,7 +39,7 @@ This part is optional. It helps a lot to hear what you're thinking. If you allow
 
 Either way, we record your taps, clicks and pointer movements inside the test so we can see where people get stuck. We don't record anything outside this page.
 
-- **Who sees it:** David Jay and the small team designing the app. We won't share or publish it.
+- **Who sees it:** David Jay and the small team designing the site. We won't share or publish it.
 - **How long we keep it:** no more than 90 days, then it's deleted.
 - **Changing your mind:** you can stop the camera at any point during the test. To have your session deleted, reply to the thank-you email.
 
@@ -85,7 +85,7 @@ Next come five short questions.
 
 Write as much or as little as you like.
 
-1. Explain in your own words what this app does.
+1. Explain in your own words what this site does.
 2. Did you want to see anything that wasn't visible in the interface?
 3. Was anything especially confusing or frustrating? If so, what?
 4. Did anything strike you as interesting or cool? If so, what?
