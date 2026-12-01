@@ -27,18 +27,19 @@ const sections = {};
 const parts = md.split(/^## /m).slice(1);
 for (const part of parts) {
   const [head, ...rest] = part.split('\n');
-  const key = (head.match(/`([a-z_]+)`/) || [])[1];
+  const key = (head.match(/`([a-z0-9_]+)`/) || [])[1];
   if (!key) continue;
   const body = rest.join('\n').replace(/\n---\s*$/, '').trim().split('\n');
   const buttons = body.filter((l) => l.startsWith('→')).map((l) => l.slice(1).trim());
   const content = body.filter((l) => !l.startsWith('→'));
   const questions = content.filter((l) => /^\d+\.\s/.test(l)).map((l) => l.replace(/^\d+\.\s+/, ''));
-  const contentNoQ = key === 'survey' ? content.filter((l) => !/^\d+\.\s/.test(l)) : content;
+  const contentNoQ = (key === 'survey' || key === 'open') ? content.filter((l) => !/^\d+\.\s/.test(l)) : content;
   sections[key] = { html: render(contentNoQ), buttons, text: content.join('\n').trim(), questions };
 }
-const needed = ['welcome', 'wireframes', 'recording', 'recording_denied', 'scenario', 'done_button', 'done_confirm', 'survey', 'thanks', 'invalid', 'rec_on', 'email_thanks'];
+const needed = ['open', 'welcome', 'wireframes', 'recording', 'recording_denied', 'scenario', 'scenario2', 'done_button', 'done_confirm', 'survey', 'thanks', 'invalid', 'rec_on', 'email_thanks'];
 const missing = needed.filter((k) => !sections[k]);
 if (missing.length) { console.error('COPY.md is missing sections:', missing.join(', ')); process.exit(1); }
+if (sections.open.questions.length !== 1) { console.error('The open page needs exactly 1 numbered question (the name prompt).'); process.exit(1); }
 if (sections.survey.questions.length !== 5) { console.error('The survey needs exactly 5 numbered questions.'); process.exit(1); }
 writeFileSync(here + 'public/copy.json', JSON.stringify(sections, null, 1));
 writeFileSync(here + 'lib/copy.json', JSON.stringify({ questions: sections.survey.questions, email_thanks: sections.email_thanks.text }, null, 1));

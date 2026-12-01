@@ -1,6 +1,36 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Membership Card · User testing</title><link rel="stylesheet" href="/test.css"></head>
-<body><main class="card"><img class="logo" src="/img/logo.png" alt=""><h1>Membership Card user testing</h1>
-<p>Tests here are by invitation. Please use the personal link you were sent.</p>
-<p><a href="https://membershipcard.io">About Membership Card →</a></p></main></body></html>
+<meta name="robots" content="noindex, nofollow">
+<title>Membership Card · Help test a new site</title>
+<link rel="icon" href="/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playpen+Sans:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/test.css"></head>
+<body><main class="card">
+  <img class="logo" src="/img/logo.png" alt="">
+  <div id="open"><p class="muted">Loading…</p></div>
+</main>
+<script>
+(async () => {
+  const el = document.getElementById('open');
+  const copy = await fetch('/copy.json').then((r) => r.json());
+  const sec = copy.open;
+  el.innerHTML = `${sec.html}<form id="f"><label class="q" for="name">${sec.questions[0] || 'Your first name'}</label>
+    <input id="name" name="name" autocomplete="given-name" required maxlength="60"
+      style="width:100%;font:400 17px var(--font-body);padding:12px;border:1.5px solid var(--line);border-radius:8px">
+    <p class="error" id="err" hidden></p>
+    <div class="buttons"><button class="btn btn--accent" type="submit">${sec.buttons[0]}</button></div></form>`;
+  document.getElementById('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button'); btn.disabled = true;
+    const err = document.getElementById('err'); err.hidden = true;
+    try {
+      const r = await fetch('/api/session/open', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: document.getElementById('name').value }) });
+      const b = await r.json();
+      if (!r.ok) throw new Error(b.error || 'Something went wrong');
+      location.href = `/t/${b.token}`;
+    } catch (x) { err.textContent = x.message; err.hidden = false; btn.disabled = false; }
+  });
+})();
+</script>
+</body></html>

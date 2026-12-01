@@ -99,7 +99,17 @@
 
   // ---------- the test ----------
   const screens = [];
-  let taskDone = false;
+  let taskDone = false, task2Done = false;
+  // Part 2: after the shift sign-up, explain the organizer task, then take them to My Cards.
+  async function part2() {
+    const sec = copy.scenario2;
+    $('modal-body').innerHTML = `${fill(sec.html)}<div class="buttons"><button class="btn btn--accent" type="button">${fill(sec.buttons[0])}</button></div>`;
+    $('modal').hidden = false;
+    await new Promise((r) => $('modal-body').querySelector('.btn').addEventListener('click', r, { once: true }));
+    $('modal').hidden = true;
+    mark('part2', {});
+    $('proto').contentWindow?.postMessage({ source: 'ux-harness', type: 'goto', id: 'C1', part2: true }, location.origin);
+  }
   function runTest() {
     return new Promise((resolve) => {
       $('step').hidden = true; $('test').hidden = false;
@@ -110,9 +120,14 @@
       addEventListener('message', (e) => {
         if (e.origin !== location.origin || !e.data || e.data.source !== 'wallet-prototype') return;
         if (e.data.type === 'screen') { screens.push([Date.now(), e.data.id]); mark('screen', { id: e.data.id }); }
-        if (e.data.type === 'task' && !taskDone) {
+        if (e.data.type === 'task' && e.data.id === 'shift-signup' && !taskDone) {
           taskDone = true; mark('task', { id: e.data.id });
           api(`/api/session/${sessionId}/mark`, { method: 'POST', body: JSON.stringify({ kind: 'task' }) }).catch(() => {});
+          setTimeout(part2, 1800);
+        }
+        if (e.data.type === 'task' && e.data.id === 'grant-card' && !task2Done) {
+          task2Done = true; mark('task2', { id: e.data.id });
+          api(`/api/session/${sessionId}/mark`, { method: 'POST', body: JSON.stringify({ kind: 'task2' }) }).catch(() => {});
         }
       });
       $('proto').src = '/prototype/?test=1';
@@ -124,7 +139,7 @@
         const i = await new Promise((r) => $('modal-body').querySelectorAll('.btn').forEach((b) => b.addEventListener('click', () => r(Number(b.dataset.i)))));
         $('modal').hidden = true;
         if (i !== 0) return;
-        mark('done', { task: taskDone });
+        mark('done', { task: taskDone, task2: task2Done });
         api(`/api/session/${sessionId}/mark`, { method: 'POST', body: JSON.stringify({ kind: 'done', screens }) }).catch(() => {});
         $('proto').src = 'about:blank';
         resolve();

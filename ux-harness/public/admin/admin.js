@@ -55,9 +55,10 @@ window.Admin = (() => {
   const SCREENS = {
     SMS: 'Text message from Jo', J1: 'Invite review', J4: 'Save to your phone', J4E: 'Add to existing wallet', J4S: 'Save (slow)',
     J5: 'You’re in', J5N: 'Notification ask', J6: 'Leaving for the site', J2: 'Couldn’t verify', J3: 'Invite ended', J3F: 'Invite full',
-    L1: 'Log in with your card', L2: 'Choose a card', L3: 'No card', L4: 'Logged in', SITE: 'Volunteer shifts site', SITEOK: 'Signed up (task done)',
+    L1: 'Log in with your card', L2: 'Choose a card', L3: 'No card', L4: 'Logged in', SITE: 'Volunteer shifts site', SITEOK: 'Signed up (part 1 done)',
     C0: 'No cards', C1: 'My Cards', C1S: 'My Cards (search)', C2: 'Card detail', C3: 'Card info & history', C3N: 'Your name on this card',
     C11: 'Someone else’s card', C12: 'Add a resource', M1: 'Messages', M2: 'A message', MU: 'Cards you don’t know', M4: 'Contacts',
+    C2T: 'Tenants union card', G1: 'Give a card', G2: 'Card offer link', G2Q: 'Card offer QR code', G3: 'Card offer sent (task 2 done)',
     S1: 'Settings', S2: 'Backup & recovery', S2A: 'Recovery alert', S2C: 'Card may be compromised', S2X: 'Get your cards back', S3: 'Devices & apps', S4: 'Report a bug', S5: 'Notifications',
   };
 
@@ -75,9 +76,10 @@ window.Admin = (() => {
         <td><strong>${esc(s.name)}</strong><div class="small muted">${esc(s.community || '')}</div></td>
         <td>${when(s.started_at)}</td><td>${dur(s.started_at, s.finished_at || s.last_seen_at)}</td>
         <td>${s.task_at ? '<span class="pill ok">Yes</span>' : '<span class="pill">No</span>'}</td>
+        <td>${s.task2_at ? '<span class="pill ok">Yes</span>' : '<span class="pill">No</span>'}</td>
         <td>${s.finished_at ? '<span class="pill ok">Yes</span>' : '<span class="pill">Not finished</span>'}</td>
         <td>${esc(s.recording)}</td>
-        <td><a href="/admin/session.html?id=${encodeURIComponent(s.id)}">Review →</a></td></tr>`).join('') || '<tr><td colspan="7" class="muted">No sessions yet.</td></tr>';
+        <td><a href="/admin/session.html?id=${encodeURIComponent(s.id)}">Review →</a></td></tr>`).join('') || '<tr><td colspan="8" class="muted">No sessions yet.</td></tr>';
     }
     document.addEventListener('click', async (e) => {
       const c = e.target.closest('[data-copy]'); if (c) return copyText(c.dataset.copy, c);
@@ -142,7 +144,7 @@ window.Admin = (() => {
     const s = d.session, p = d.participant || {};
     document.title = `${p.name} · UX tests`;
     $('who').textContent = `${p.name}${p.community ? ` · ${p.community}` : ''}`;
-    $('meta').textContent = `${when(s.started_at)} · ${dur(s.started_at, s.finished_at || s.last_seen_at)} · shift sign-up: ${s.task_at ? 'yes' : 'no'} · ${s.finished_at ? 'finished' : 'not finished'} · recording: ${s.recording} · ${s.device || ''}`;
+    $('meta').textContent = `${when(s.started_at)} · ${dur(s.started_at, s.finished_at || s.last_seen_at)} · shift sign-up: ${s.task_at ? 'yes' : 'no'} · gave a card: ${s.task2_at ? 'yes' : 'no'} · ${s.finished_at ? 'finished' : 'not finished'} · recording: ${s.recording} · ${s.device || ''}`;
     $('answers').innerHTML = d.answers.map((x) => `<dt>${esc(x.q)}</dt><dd>${esc(x.a) || '<span class="muted">—</span>'}</dd>`).join('');
     $('del').onclick = async () => {
       if (!confirm(`Delete this session for ${p.name}? The replay, camera recording and answers are removed for good.`)) return;
@@ -166,7 +168,7 @@ window.Admin = (() => {
     const items = events.filter((e) => e.type === 5).map((e) => {
       const { tag, payload = {} } = e.data;
       const label = tag === 'screen' ? (SCREENS[payload.id] || payload.id)
-        : tag === 'task' ? '✓ Signed up for a shift' : tag === 'done' ? 'Pressed Done' : tag === 'test' ? 'Prototype opened'
+        : tag === 'task' ? '✓ Signed up for a shift' : tag === 'task2' ? '✓ Gave a card' : tag === 'part2' ? 'Started part 2' : tag === 'done' ? 'Pressed Done' : tag === 'test' ? 'Prototype opened'
         : tag === 'recording' ? `Camera ${payload.state}${payload.reason === 'participant' ? ' by participant' : ''}` : tag === 'finished' ? 'Sent answers' : tag;
       return { ms: e.timestamp - t0, label, key: tag !== 'screen' };
     });

@@ -9,6 +9,16 @@ Every word a participant sees or receives comes from this file. Edit it freely. 
 
 ---
 
+## Open page (no personal link) · `open`
+
+# Help us test the membership card site
+
+It takes about 10 minutes: try an early version of the site, then answer five short questions.
+
+1. What's your first name?
+
+→ Start
+
 ## Welcome · `welcome`
 
 # Hi {first}, thanks for helping test the membership card site
@@ -62,9 +72,23 @@ Today at the farm, Jo, the volunteer lead, mentioned they're starting to hand ou
 
 A little later, Jo sends you a text.
 
-**Your task:** follow Jo's text and **sign up for a volunteer shift**. After that, feel free to look around. When you're finished, press the green **Done** button in the corner.
+There are two short parts.
+
+**Part 1:** follow Jo's text and **sign up for a volunteer shift**. We'll tell you about part 2 when you're done.
 
 → Start
+
+## Part 2 · `scenario2`
+
+# Part 2: give someone a card
+
+Now imagine you're also an **organizer at the Eastside Tenants Union** in your building. Your card there lets you give cards to new members.
+
+Your neighbor in 4B just moved in and wants to join the union.
+
+**Your task:** go to your cards and **give your neighbor a membership card**. When you're finished, feel free to look around, then press the green **Done** button in the corner.
+
+→ Start part 2
 
 ## Done button · `done_button`
 

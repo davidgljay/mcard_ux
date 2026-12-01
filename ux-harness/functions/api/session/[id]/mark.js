@@ -9,6 +9,10 @@ export async function onRequestPost({ request, env, params }) {
   const b = await request.json().catch(() => ({}));
   const t = now();
   if (b.kind === 'task') await env.DB.prepare('UPDATE sessions SET task_at = COALESCE(task_at, ?), last_seen_at = ? WHERE id = ?').bind(t, t, s.id).run();
+  else if (b.kind === 'task2') {
+    // task2_at arrives with migration 0002; until it's applied, the replay marker still records it.
+    try { await env.DB.prepare('UPDATE sessions SET task2_at = COALESCE(task2_at, ?), last_seen_at = ? WHERE id = ?').bind(t, t, s.id).run(); } catch {}
+  }
   else if (b.kind === 'done') await env.DB.prepare('UPDATE sessions SET done_at = COALESCE(done_at, ?), last_seen_at = ?, screens = ? WHERE id = ?')
     .bind(t, t, JSON.stringify(Array.isArray(b.screens) ? b.screens.slice(0, 500) : []), s.id).run();
   else if (b.kind === 'recording' && RECORDING.includes(b.value)) await env.DB.prepare('UPDATE sessions SET recording = ?, last_seen_at = ? WHERE id = ?').bind(b.value, t, s.id).run();

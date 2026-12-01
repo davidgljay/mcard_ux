@@ -2,6 +2,7 @@
 // Static files in public/ are served by Workers Static Assets; this Worker runs first only for
 // /api/* (the session and admin functions) and /t/* (personal test links → the test page).
 import * as start from '../functions/api/session/start.js';
+import * as open from '../functions/api/session/open.js';
 import * as sEvents from '../functions/api/session/[id]/events.js';
 import * as sMedia from '../functions/api/session/[id]/media.js';
 import * as sMark from '../functions/api/session/[id]/mark.js';
@@ -15,6 +16,7 @@ import * as aMedia from '../functions/api/admin/sessions/[id]/media.js';
 // [pattern, module]; :id captures one path segment.
 const routes = [
   ['/api/session/start', start],
+  ['/api/session/open', open],
   ['/api/session/:id/events', sEvents],
   ['/api/session/:id/media', sMedia],
   ['/api/session/:id/mark', sMark],
