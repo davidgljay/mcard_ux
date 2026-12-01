@@ -11,6 +11,44 @@ window.Admin = (() => {
     if (!r.ok) throw new Error(body.error || `HTTP ${r.status}`);
     return body;
   }
+  // RFC 4180-ish CSV parsing: quoted fields, doubled quotes, commas and newlines inside quotes.
+  function parseCSV(text) {
+    const rows = []; let row = [], field = '', q = false;
+    text = text.replace(/^\uFEFF/, '');
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        else if (c === '"') q = false;
+        else field += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); field = '';
+        if (row.some((x) => x.trim())) rows.push(row);
+        row = [];
+      } else field += c;
+    }
+    row.push(field); if (row.some((x) => x.trim())) rows.push(row);
+    return rows;
+  }
+  const csvCell = (v) => /[",\n\r]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
+  function downloadCSV(name, rows) {
+    const blob = new Blob([rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  // Map a header row to our fields, accepting a few common spellings.
+  const FIELD = { name: 'name', 'full name': 'name', email: 'email', 'email address': 'email', 'e-mail': 'email',
+    community: 'community', group: 'community', organization: 'community', org: 'community', note: 'note', notes: 'note' };
+  function rowsToPeople(rows) {
+    const head = rows[0].map((h) => FIELD[h.trim().toLowerCase()] || null);
+    if (!head.includes('name')) throw new Error('The first row needs a "name" column.');
+    return rows.slice(1).map((r) => { const p = {}; head.forEach((k, i) => { if (k) p[k] = (r[i] || '').trim(); }); return p; })
+      .filter((p) => p.name);
+  }
+
   const copyText = async (t, btn) => { try { await navigator.clipboard.writeText(t); btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy'), 1500); } catch { prompt('Copy this link', t); } };
 
   // Screen IDs from the prototype (App.tsx), for readable timelines.
@@ -56,6 +94,44 @@ window.Admin = (() => {
         $('newlink').innerHTML = `<div class="newlink"><span>Link for <strong>${esc(f.name)}</strong>:</span><code>${esc(r.link)}</code><button class="btn btn--accent sm" data-copy="${esc(r.link)}" type="button">Copy</button></div>`;
         e.target.reset(); load();
       } catch (err) { $('makeerr').textContent = err.message; }
+    });
+    // CSV upload: preview, then create links one by one, skipping people already invited.
+    let pending = [];
+    $('csvfile').addEventListener('change', async (e) => {
+      $('csverr').textContent = ''; $('csvresult').innerHTML = ''; $('csvgo').hidden = true; pending = [];
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        pending = rowsToPeople(parseCSV(await f.text()));
+        const existing = await api('/api/admin/participants');
+        const key = (p) => (p.email || '').toLowerCase() || `name:${p.name.toLowerCase()}`;
+        const have = new Set(existing.map(key));
+        pending.forEach((p) => { p.dup = have.has(key(p)); });
+        const fresh = pending.filter((p) => !p.dup).length;
+        $('csvpreview').innerHTML = `<table><thead><tr><th>Name</th><th>Email</th><th>Community</th><th>Note</th><th></th></tr></thead><tbody>${
+          pending.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.email)}</td><td>${esc(p.community)}</td><td>${esc(p.note)}</td><td>${p.dup ? '<span class="pill">Already invited</span>' : ''}</td></tr>`).join('')
+        }</tbody></table>`;
+        $('csvgo').textContent = `Make ${fresh} link${fresh === 1 ? '' : 's'}`;
+        $('csvgo').hidden = !fresh;
+      } catch (err) { $('csverr').textContent = err.message; $('csvpreview').innerHTML = ''; }
+    });
+    $('csvgo').addEventListener('click', async () => {
+      $('csvgo').disabled = true;
+      const made = [], failed = [];
+      for (const p of pending.filter((x) => !x.dup)) {
+        $('csvgo').textContent = `Making links… ${made.length + failed.length + 1}`;
+        try { const r = await api('/api/admin/participants', { method: 'POST', body: JSON.stringify(p) }); made.push({ ...p, link: r.link }); }
+        catch (err) { failed.push({ ...p, error: err.message }); }
+      }
+      $('csvgo').hidden = true; $('csvgo').disabled = false; $('csvfile').value = ''; $('csvpreview').innerHTML = ''; pending = [];
+      $('csvresult').innerHTML = `<div class="newlink" style="display:block"><p><strong>Made ${made.length} link${made.length === 1 ? '' : 's'}.</strong>${failed.length ? ` <span class="error">${failed.length} failed: ${failed.map((x) => `${esc(x.name)} (${esc(x.error)})`).join(', ')}</span>` : ''}</p>
+        <button class="btn btn--accent sm" id="dlmade" type="button">Download these links (CSV)</button></div>`;
+      $('dlmade').onclick = () => downloadCSV('test-links.csv', [['name', 'email', 'community', 'note', 'link'], ...made.map((x) => [x.name, x.email, x.community, x.note, x.link])]);
+      load();
+    });
+    $('exportcsv').addEventListener('click', async () => {
+      const ps = await api('/api/admin/participants');
+      downloadCSV('all-test-links.csv', [['name', 'email', 'community', 'note', 'link', 'status'],
+        ...ps.map((p) => [p.name, p.email, p.community, p.note, p.link, p.last_finished ? 'finished' : p.sessions ? 'started' : 'not opened'])]);
     });
     load().catch((e) => { people.innerHTML = `<tr><td colspan="5" class="error">${esc(e.message)}</td></tr>`; });
   }

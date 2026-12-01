@@ -14,7 +14,16 @@
   </form>
   <div id="newlink"></div>
 
-  <h2>Everyone invited</h2>
+  <h2>Make links from a CSV</h2>
+  <p class="small muted">Columns: <code>name</code> (required), <code>email</code>, <code>community</code>, <code>note</code>. A header row is needed; column order doesn't matter. People already on the list (same email, or same name if no email) are skipped.</p>
+  <div class="make" style="grid-template-columns: 1fr;">
+    <label>CSV file<input type="file" id="csvfile" accept=".csv,text/csv"></label>
+    <div id="csvpreview" class="small"></div>
+    <div><button class="btn btn--accent" id="csvgo" type="button" hidden>Make links</button> <span class="error" id="csverr"></span></div>
+  </div>
+  <div id="csvresult"></div>
+
+  <h2>Everyone invited <button class="btn btn--outline sm" id="exportcsv" type="button">Download all links (CSV)</button></h2>
   <table><thead><tr><th>Name</th><th>Community</th><th>Link</th><th>Status</th><th></th></tr></thead><tbody id="people"></tbody></table>
 
   <h2 id="sessions">Sessions</h2>
