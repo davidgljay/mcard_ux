@@ -29,8 +29,8 @@ export function J5Notify({ go }: { go: (id: string) => void }) {
       <Notice icon="bell" title={`Hear from ${c.name}?`}>
         <T center muted>Get a notification when they send you an announcement or a message.</T>
       </Notice>
-      <Button label="Turn on notifications" onPress={() => go('J6')} />
-      <Button label="Not now" kind="quiet" onPress={() => go('J6')} />
+      <Button label="Turn on notifications" onPress={() => go('C1')} />
+      <Button label="Not now" kind="quiet" onPress={() => go('C1')} />
     </Screen>
   );
 }

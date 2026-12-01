@@ -19,7 +19,8 @@ import { S2Backup, S2Alert, S2Compromised, S2Recover, S3Devices, S4Bug, S5Notifi
 import C11OthersCard from './src/screens/C11OthersCard';
 import Stub from './src/screens/Stub';
 import SMSInvite from './src/screens/SMSInvite';
-import { TEST, FULL, emit } from './src/testmode';
+import { C2Tenants, G1GiveCard, G2LinkReady, G2QR, G3Sent } from './src/screens/GGive';
+import { TEST, FULL, emit, session } from './src/testmode';
 
 type Go = { go: (id: string) => void };
 // A tiny state navigator keeps the prototype simple; the real app would use Expo Router.
@@ -55,10 +56,17 @@ const groups: { title: string; screens: Record<string, { name: string; C: React.
     C1: { name: 'My Cards', C: C1MyCards },
     C1S: { name: 'My Cards, searching “farm”', C: C1Spread },
     C2: { name: 'Card detail', C: C2CardDetail },
+    C2T: { name: 'Card detail: Eastside Tenants Union organizer (can give cards)', C: C2Tenants },
     C3: { name: 'Card info and history', C: C3InfoHistory },
     C3N: { name: 'Your name on this card', C: C3Name },
     C11: { name: 'Someone else’s card', C: C11OthersCard },
     C12: { name: 'Suggest a site', C: C12Suggest },
+  } },
+  { title: 'Giving a card (organizer)', screens: {
+    G1: { name: 'Give a card: which card, who, how', C: G1GiveCard },
+    G2: { name: 'Card offer link ready to share', C: G2LinkReady },
+    G2Q: { name: 'Card offer QR code', C: G2QR },
+    G3: { name: 'Card offer sent', C: G3Sent },
   } },
   { title: 'Messages', screens: {
     M1: { name: 'Messages', C: M1Inbox },
@@ -93,6 +101,17 @@ export default function App() {
     if (typeof window !== 'undefined' && !TEST) window.location.hash = ns[ns.length - 1];
   };
   useEffect(() => { emit('screen', { id }); }, [id]);
+  // The harness can move the test along (part 2 starts on My Cards).
+  useEffect(() => {
+    if (!TEST || typeof window === 'undefined') return;
+    const onMsg = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.data?.source !== 'ux-harness' || e.data?.type !== 'goto') return;
+      if (e.data.part2) session.part2 = true;
+      setStack((st) => [...st, String(e.data.id)]);
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
   if (!fontsLoaded) return null;
   const s = all[id];
   return (

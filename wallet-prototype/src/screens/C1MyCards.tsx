@@ -2,15 +2,16 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Screen, Header, CardStack, T, Button, SearchBar } from '../kit';
 import { myCards } from '../data';
+import { testCards } from '../testmode';
 
 // C1: a stack like a phone wallet. Tap any card to open it.
 export default function C1MyCards({ go, query: initial = '' }: { go: (id: string) => void; query?: string }) {
   const [q, setQ] = useState(initial);
-  const shown = myCards.filter((cd) => `${cd.community} ${cd.type}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = testCards(myCards).filter((cd) => `${cd.community} ${cd.type}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <Screen header={<Header title="My Cards" icons onIcon={(w) => go(w === 'messages' ? 'M1' : 'S1')} />}>
       <SearchBar value={q} onChange={setQ} />
-      {shown.length ? <CardStack cards={shown} onPress={() => go('C2')} /> : <T muted center>No cards match “{q}”.</T>}
+      {shown.length ? <CardStack cards={shown} onPress={(i) => go(shown[i].community === 'Eastside Tenants Union' ? 'C2T' : 'C2')} /> : <T muted center>No cards match “{q}”.</T>}
     </Screen>
   );
 }

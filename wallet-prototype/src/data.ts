@@ -34,7 +34,24 @@ export const history = [
 ];
 
 export const otherCard = { community: 'Maple Street Farm', type: 'Harvest crew' };
-export const secondCommunity = { community: 'Eastside Tenants Union', type: 'Member' };
+export const secondCommunity = { community: 'Eastside Tenants Union', type: 'Organizer' };
+
+// Lena's tenants union card. Organizers can give Member cards (part 2 of the user test).
+export const tenants = {
+  name: 'Eastside Tenants Union',
+  cardType: 'Organizer',
+  holder: 'Lena Ortiz',
+  granter: 'Rosa Medina',
+  granterTitle: 'Board chair',
+  sites: [{ name: 'Repair requests' }, { name: 'Meeting sign-in' }, { name: 'Know your rights' }],
+  links: [{ name: 'Building group chat' }],
+  given: [
+    { name: 'Marcus Lee', type: 'Member', status: 'Accepted' },
+    { name: 'Tam Nguyen', type: 'Member', status: 'Accepted' },
+  ],
+  offerUrl: 'offers.membershipcard.io/eastside/invite-8kq3m',
+  offerEnds: 'Dec 8',
+};
 
 // A site asking for a card login (card login flow).
 export const site = {
@@ -50,7 +67,7 @@ export const redirect = 'shifts.maplestreetfarm.org';
 export const myCards = [
   { community: 'Maple Street Farm', type: 'Member', holder: 'Lena Ortiz', granter: 'From Jo Alvarez' },
   { community: 'Maple Street Farm', type: 'Harvest crew', holder: 'Lena Ortiz', granter: 'From Sam Rivera' },
-  { community: 'Eastside Tenants Union', type: 'Member', holder: 'Lena Ortiz', granter: 'From Marcus Lee' },
+  { community: 'Eastside Tenants Union', type: 'Organizer', holder: 'Lena Ortiz', granter: 'From Rosa Medina' },
 ];
 
 export type Msg = { id: string; from: string; title: string; community: string; text: string; when: string; announcement?: boolean; unread?: boolean };
@@ -63,7 +80,7 @@ export const clusters: { community: string; type: string; messages: Msg[] }[] = 
     { id: 'm1', from: 'Jo Alvarez', title: 'Volunteer lead', community: 'Maple Street Farm', text: 'Welcome! Your first shift is Saturday at 9. Wear boots, we’ll be in the east beds.', when: '8:02', unread: true },
     { id: 'm2', from: 'Priya Shah', title: 'Member', community: 'Maple Street Farm', text: 'Want to share a ride to the farm on Saturday? I’m coming from 40th St.', when: 'Mon' },
   ] },
-  { community: 'Eastside Tenants Union', type: 'Member', messages: [
+  { community: 'Eastside Tenants Union', type: 'Organizer', messages: [
     { id: 'm3', from: 'Marcus Lee', title: 'Member', community: 'Eastside Tenants Union', text: 'Did you get the notice from the landlord about the boiler?', when: 'Sun' },
   ] },
 ];

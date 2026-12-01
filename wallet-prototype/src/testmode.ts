@@ -14,4 +14,10 @@ export function emit(type: string, data: Record<string, unknown> = {}) {
 }
 
 // Small shared state for the stand-in partner site.
-export const session = { loggedIn: false };
+export const session: { loggedIn: boolean; part2: boolean; grant: { name: string; how: 'link' | 'qr' } } = { loggedIn: false, part2: false, grant: { name: '', how: 'link' } };
+
+// In the user test the wallet is brand new: part 1 has only the farm card; part 2 adds the tenants union card.
+export function testCards<T extends { community: string; type: string }>(cards: T[]): T[] {
+  if (!TEST) return cards;
+  return cards.filter((c) => (c.community === 'Maple Street Farm' && c.type === 'Member') || (session.part2 && c.community === 'Eastside Tenants Union'));
+}

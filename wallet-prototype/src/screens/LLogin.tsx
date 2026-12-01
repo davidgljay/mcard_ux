@@ -151,9 +151,8 @@ export function SiteSignedUp({ go }: { go: (id: string) => void }) {
       </Notice>
       {TEST ? (
         <Box style={{ padding: 14, gap: 6 }}>
-          <T s="title">You finished the task</T>
-          <T>If you’d like to explore more, tap the Card wallet tab at the top to go back to the app.</T>
-          <T>Press Done when you’re finished.</T>
+          <T s="title">You finished part 1</T>
+          <T>Part 2 starts in a moment.</T>
         </Box>
       ) : <Button label="Back to shifts" kind="secondary" onPress={() => go('back')} />}
       <T s="small" muted center>Partner site, not the wallet</T>
