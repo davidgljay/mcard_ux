@@ -11,12 +11,14 @@ export function T({ children, s = 'body', muted, center, style, numberOfLines }:
   return <Text numberOfLines={numberOfLines} style={[{ fontFamily: font, fontSize: size[s], color: muted ? pencil : ink, textAlign: center ? 'center' : 'left', lineHeight: size[s] * 1.3 }, style]}>{children}</Text>;
 }
 
-export function Screen({ children, header, overlay }: { children: React.ReactNode; header?: React.ReactNode; overlay?: React.ReactNode }) {
+// footer: the screen's main actions, pinned to the bottom so they're always visible without scrolling.
+export function Screen({ children, header, overlay, footer }: { children: React.ReactNode; header?: React.ReactNode; overlay?: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <View style={[k.phone, FULL && k.full]}>
       <View style={k.draft}><T s="small" muted>DRAFT</T></View>
       {header}
-      <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }}>{children}</ScrollView>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 18, gap: 16 }}>{children}</ScrollView>
+      {footer ? <View style={k.footer}>{footer}</View> : null}
       {overlay}
     </View>
   );
@@ -440,6 +442,7 @@ export function Steps({ items, current }: { items: string[]; current: number }) 
 
 const k = StyleSheet.create({
   full: { width: '100%', height: '100%', borderWidth: 0, borderRadius: 0 },
+  footer: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 16, gap: 8, borderTopWidth: 1.5, borderColor: faint, backgroundColor: paper },
   phone: { width: 390, height: 780, borderWidth: 2, borderColor: ink, borderRadius: 36, backgroundColor: paper, overflow: 'hidden' },
   draft: { position: 'absolute', top: 10, right: 22, zIndex: 2, borderWidth: line, borderColor: faint, paddingHorizontal: 6, borderRadius: 4, transform: [{ rotate: '6deg' }] },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, paddingTop: 40, paddingBottom: 10, borderBottomWidth: line, borderColor: ink },

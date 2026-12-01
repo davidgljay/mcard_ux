@@ -6,7 +6,7 @@ import { community as c } from '../data';
 // J5: the payoff right after claiming. "Continue" leads to the notification ask, one step at a time.
 export default function J5Unlocked({ go, empty }: { go: (id: string) => void; empty?: boolean }) {
   return (
-    <Screen>
+    <Screen footer={<Button label="Continue" onPress={() => go('J5N')} />}>
       <View style={{ height: 20 }} />
       <T s="big">You’re in</T>
       <PhysicalCard community={c.name} type={c.cardType} holder={c.holder} granter={`From ${c.granter}`} onGranter={() => go('C11')} />
@@ -15,7 +15,6 @@ export default function J5Unlocked({ go, empty }: { go: (id: string) => void; em
           ? <Box dashed style={{ padding: 14 }}><T s="small">Nothing to open yet. {c.name} hasn’t added any sites. When they do, they’ll show up here.</T></Box>
           : <AppGrid items={[...c.sites.map((s) => ({ name: s.name, onPress: () => go('L1') })), ...c.links.map((l) => ({ name: l.name }))]} onAdd={() => go('C12')} />}
       </Section>
-      <Button label="Continue" onPress={() => go('J5N')} />
     </Screen>
   );
 }

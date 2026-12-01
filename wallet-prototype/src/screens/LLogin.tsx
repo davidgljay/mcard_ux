@@ -10,7 +10,12 @@ export function L1Login({ go }: { go: (id: string) => void }) {
   const [name, setName] = useState(c.holder);
   const [picking, setPicking] = useState(false);
   return (
-    <Screen overlay={confirm ? <FaceIdSheet title="Sign in with your passkey?" account="Lena Ortiz" signIn onDone={() => { session.loggedIn = true; go('L4'); }} onCancel={() => setConfirm(false)} /> : null}>
+    <Screen
+      overlay={confirm ? <FaceIdSheet title="Sign in with your passkey?" account="Lena Ortiz" signIn onDone={() => { session.loggedIn = true; go('L4'); }} onCancel={() => setConfirm(false)} /> : null}
+      footer={<>
+        <Button label="Log in" onPress={() => setConfirm(true)} />
+        <Button label="Not now" kind="quiet" onPress={() => go('back')} />
+      </>}>
       <View style={{ height: 20 }} />
       <T s="big">Log in with your card</T>
       <Box style={{ padding: 14, gap: 6 }}>
@@ -31,8 +36,6 @@ export function L1Login({ go }: { go: (id: string) => void }) {
         <MiniCard community={c.name} type={c.cardType} />
         <Pressable onPress={() => go('L2')}><T s="small" style={{ textDecorationLine: 'underline' }}>Use a different card</T></Pressable>
       </Section>
-      <Button label="Log in" onPress={() => setConfirm(true)} />
-      <Button label="Not now" kind="quiet" onPress={() => go('back')} />
     </Screen>
   );
 }

@@ -29,7 +29,9 @@ export function J4NewWallet({ go, slow }: { go: (id: string) => void; slow?: boo
   const [phase, setPhase] = useState<'intro' | 'prompt' | 'working'>('intro');
   const [name, setName] = useState('');
   return (
-    <Screen overlay={phase === 'prompt' ? <FaceIdSheet title="Save a passkey for your card wallet?" account={name || 'you'} onDone={() => setPhase('working')} onCancel={() => setPhase('intro')} /> : null}>
+    <Screen
+      overlay={phase === 'prompt' ? <FaceIdSheet title="Save a passkey for your card wallet?" account={name || 'you'} onDone={() => setPhase('working')} onCancel={() => setPhase('intro')} /> : null}
+      footer={phase !== 'working' ? <Button label="Save to my phone" onPress={() => setPhase('prompt')} /> : null}>
       <View style={{ height: 20 }} />
       <T s="big">Save this card to your phone</T>
       <PhysicalCard community={c.name} type={c.cardType} holder={name || undefined} granter={`Offered by ${c.granter}`} />
@@ -38,7 +40,6 @@ export function J4NewWallet({ go, slow }: { go: (id: string) => void; slow?: boo
           <NamePicker names={[]} value={name} onChange={setName} prompt="What should people call you?" />
           <T>Your phone keeps your wallet yours, using the same lock you already use (Face ID, fingerprint or PIN). No password, no email.</T>
           <T s="small" muted>It’s saved with your phone’s backup, so a new phone can get it back.</T>
-          <Button label="Save to my phone" onPress={() => setPhase('prompt')} />
           <Pressable onPress={() => go('S2X')}><T s="small" center style={{ textDecorationLine: 'underline' }}>I already have a wallet</T></Pressable>
         </>
       )}
@@ -54,14 +55,15 @@ export function J4Existing({ go }: { go: (id: string) => void }) {
   const [phase, setPhase] = useState<'name' | 'prompt' | 'working'>('name');
   const [name, setName] = useState(myNames[0].name);
   return (
-    <Screen overlay={phase === 'prompt' ? <FaceIdSheet title="Use your passkey for your card wallet?" account={name} signIn onDone={() => setPhase('working')} onCancel={() => setPhase('name')} /> : null}>
+    <Screen
+      overlay={phase === 'prompt' ? <FaceIdSheet title="Use your passkey for your card wallet?" account={name} signIn onDone={() => setPhase('working')} onCancel={() => setPhase('name')} /> : null}
+      footer={phase !== 'working' ? <Button label="Add to my wallet" onPress={() => setPhase('prompt')} /> : null}>
       <View style={{ height: 20 }} />
       <T s="big">Adding to your wallet</T>
       <PhysicalCard community={c.name} type={c.cardType} holder={name || undefined} granter={`Offered by ${c.granter}`} />
       {phase !== 'working' && (
         <>
           <NamePicker names={myNames.map((n) => n.name)} value={name} onChange={setName} prompt={`How do you want to be known at ${c.name}?`} />
-          <Button label="Add to my wallet" onPress={() => setPhase('prompt')} />
         </>
       )}
       {phase === 'working' && <Progress steps={stepsExisting} go={go} />}
