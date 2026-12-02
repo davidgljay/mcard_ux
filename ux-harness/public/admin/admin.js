@@ -188,7 +188,7 @@ window.Admin = (() => {
     const meta = events.find((e) => e.type === 4)?.data || { width: 390, height: 760 };
     const height = Math.min(720, Math.round((el.clientWidth || 760) * meta.height / meta.width));
     const width = Math.min(el.clientWidth || 760, Math.round(height * meta.width / meta.height) + 200);
-    const player = new Player({ target: el, props: { events, width, height, autoPlay: false, showController: true, skipInactive: true, mouseTail: { strokeStyle: '#3f7a13' } } });
+    const player = new Player({ target: el, props: { events, width, height, autoPlay: false, showController: true, skipInactive: !d.media /* skipping idle time would keep jumping the video */, mouseTail: { strokeStyle: '#3f7a13' } } });
 
     window._player = () => player;
     // Timeline from the harness's markers (type 5 = custom event).
@@ -205,16 +205,28 @@ window.Admin = (() => {
     // Camera + voice, kept in step with the replay.
     if (!d.media) { $('camnote').textContent = 'No camera recording for this session.'; return; }
     $('camnote').textContent = 'Loading the camera recording…';
+    // Check the slices: each should be numbered 0, 1, 2… and a few dozen KB.
+    const sl = d.media.slices || [];
+    const have = new Set(sl.map((x) => x.seq));
+    const missing = []; for (let i = 0; i <= (d.media.last_seq ?? -1); i++) if (!have.has(i)) missing.push(i);
+    const tiny = sl.filter((x) => x.bytes < 2000).map((x) => x.seq);
+    const mins = Math.round(sl.length * 5 / 6) / 10;
+    $('camcheck').innerHTML = missing.length || tiny.length
+      ? `<span class="error">${sl.length} slices (~${mins} min).${missing.length ? ` Missing slice${missing.length > 1 ? 's' : ''} ${missing.join(', ')} (5 s each) never arrived, so the video jumps there.` : ''}${tiny.length ? ` Nearly empty slice${tiny.length > 1 ? 's' : ''}: ${tiny.join(', ')}.` : ''}</span>`
+      : `${sl.length} slices (~${mins} min), none missing.`;
     const blob = await fetch(`/api/admin/sessions/${encodeURIComponent(id)}/media`).then((r) => r.blob());
     const cam = $('cam');
     cam.src = URL.createObjectURL(blob); cam.hidden = false;
+    const ext = (d.media.mime || '').includes('mp4') ? 'mp4' : 'webm';
+    Object.assign($('camdl'), { href: cam.src, download: `${(p.name || 'session').replace(/[^\w-]+/g, '-')}-${new Date(s.started_at).toISOString().slice(0, 10)}.${ext}`, hidden: false });
     $('camnote').textContent = 'The video follows the replay. Use the replay’s controls to play, pause and jump.';
     const offset = (t0 - d.media.start_ms) / 1000; // replay time 0 = this many seconds into the video
     let replayMs = 0;
     const want = () => Math.max(0, offset + replayMs / 1000);
     player.addEventListener('ui-update-current-time', (e) => {
       replayMs = e.payload;
-      if (Math.abs(cam.currentTime - want()) > 0.7) cam.currentTime = want();
+      // Only correct real drift while playing; constant small seeks make the video stutter.
+      if (!cam.paused && Math.abs(cam.currentTime - want()) > 1.5) cam.currentTime = want();
     });
     player.addEventListener('ui-update-player-state', (e) => {
       if (e.payload === 'playing') { cam.currentTime = want(); cam.play().catch(() => {}); } else cam.pause();
