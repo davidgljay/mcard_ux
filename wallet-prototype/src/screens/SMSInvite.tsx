@@ -38,7 +38,6 @@ export default function SMSInvite({ go }: { go: (id: string) => void }) {
           <T style={{ textDecorationLine: 'underline' }}>{inviteUrl}</T>
         </Pressable>
       </Bubble>
-      <T s="small" muted style={{ marginTop: 6 }}>Messages · not part of My Cards</T>
     </Screen>
   );
 }
