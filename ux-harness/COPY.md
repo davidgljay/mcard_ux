@@ -16,6 +16,7 @@ Every word a participant sees or receives comes from this file. Edit it freely. 
 It takes about 10 minutes: try an early version of the site, then answer five short questions.
 
 1. What's your first name?
+2. Your email (we'll send a short thank-you)
 
 → Start
 

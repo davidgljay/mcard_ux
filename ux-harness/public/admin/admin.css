@@ -17,6 +17,9 @@ th { text-align: left; font: 600 12px var(--font-body); text-transform: uppercas
 td { padding: 10px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
 .pill { display: inline-block; font: 600 12px var(--font-body); padding: 3px 8px; border-radius: 999px; background: #eee; }
 .pill.ok { background: var(--green-200); }
+.pill.open { background: #fff; border: 1.5px dashed var(--muted); }
+.filters { display: flex; gap: 8px; align-items: center; margin-top: 28px; position: sticky; top: 0; background: #fff; padding: 8px 0; z-index: 2; }
+.filters .btn.on { background: var(--navy); color: #fff; border-color: var(--navy); }
 .small { font-size: 13px; }
 .btn.sm { padding: 8px 12px; min-height: 0; font-size: 13px; }
 .danger { color: #a12a1a; border-color: #a12a1a; }

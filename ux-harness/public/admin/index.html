@@ -23,11 +23,16 @@
   </div>
   <div id="csvresult"></div>
 
-  <h2>Everyone invited <button class="btn btn--outline sm" id="exportcsv" type="button">Download all links (CSV)</button></h2>
-  <table><thead><tr><th>Name</th><th>Community</th><th>Link</th><th>Status</th><th></th></tr></thead><tbody id="people"></tbody></table>
+  <div class="filters" id="filters"><span class="small muted">Show:</span>
+    <button class="btn btn--outline sm" data-f="all" type="button">Everyone</button>
+    <button class="btn btn--outline sm" data-f="invited" type="button">Invited</button>
+    <button class="btn btn--outline sm" data-f="open" type="button">Open link</button></div>
+
+  <h2>People <button class="btn btn--outline sm" id="exportcsv" type="button">Download all links (CSV)</button></h2>
+  <table><thead><tr><th>Name</th><th>How they came</th><th>Community</th><th>Link</th><th>Status</th><th></th></tr></thead><tbody id="people"></tbody></table>
 
   <h2 id="sessions">Sessions</h2>
-  <table><thead><tr><th>Who</th><th>Started</th><th>Length</th><th>Shift sign-up</th><th>Gave a card</th><th>Finished</th><th>Recording</th><th></th></tr></thead><tbody id="sessionlist"></tbody></table>
+  <table><thead><tr><th>Who</th><th>How they came</th><th>Started</th><th>Length</th><th>Shift sign-up</th><th>Gave a card</th><th>Finished</th><th>Recording</th><th></th></tr></thead><tbody id="sessionlist"></tbody></table>
   <p class="small muted">Recordings are deleted automatically 90 days after upload. Delete any session early from its review page.</p>
 </div>
 <script src="/admin/admin.js"></script>

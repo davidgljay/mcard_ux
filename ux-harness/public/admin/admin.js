@@ -62,24 +62,38 @@ window.Admin = (() => {
     S1: 'Settings', S2: 'Backup & recovery', S2A: 'Recovery alert', S2C: 'Card may be compromised', S2X: 'Get your cards back', S3: 'Devices & apps', S4: 'Report a bug', S5: 'Notifications',
   };
 
+  const source = (x) => x.open ? '<span class="pill open">Open link</span>' : '<span class="pill">Invited</span>';
+  let filter = (() => { try { return localStorage.getItem('uxFilter') || 'all'; } catch { return 'all'; } })();
+  const keep = (x) => filter === 'all' || (filter === 'open') === !!x.open;
+
   async function home() {
     const people = $('people'), list = $('sessionlist');
+    const paintFilters = () => $('filters').querySelectorAll('[data-f]').forEach((b) => b.classList.toggle('on', b.dataset.f === filter));
+    $('filters').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-f]'); if (!b) return;
+      filter = b.dataset.f; try { localStorage.setItem('uxFilter', filter); } catch {}
+      paintFilters(); load();
+    });
+    paintFilters();
     async function load() {
-      const [ps, ss] = await Promise.all([api('/api/admin/participants'), api('/api/admin/sessions')]);
+      let [ps, ss] = await Promise.all([api('/api/admin/participants'), api('/api/admin/sessions')]);
+      ps = ps.filter(keep); ss = ss.filter(keep);
       people.innerHTML = ps.map((p) => `<tr>
         <td><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.email || '')}${p.note ? ` · ${esc(p.note)}` : ''}</div></td>
-        <td>${esc(p.community || '')}</td>
+        <td>${source(p)}</td>
+        <td>${esc(p.community === 'Open link' ? '' : p.community || '')}</td>
         <td class="small"><code>${esc(p.link)}</code> <button class="btn btn--outline sm" data-copy="${esc(p.link)}" type="button">Copy</button></td>
         <td>${p.last_finished ? '<span class="pill ok">Finished</span>' : p.sessions ? '<span class="pill">Started</span>' : '<span class="pill">Not opened</span>'}</td>
-        <td><button class="btn btn--outline sm danger" data-del="${esc(p.token)}" data-name="${esc(p.name)}" type="button">Remove</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No one yet.</td></tr>';
+        <td><button class="btn btn--outline sm danger" data-del="${esc(p.token)}" data-name="${esc(p.name)}" type="button">Remove</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">No one yet.</td></tr>';
       list.innerHTML = ss.map((s) => `<tr>
-        <td><strong>${esc(s.name)}</strong><div class="small muted">${esc(s.community || '')}</div></td>
+        <td><strong>${esc(s.name)}</strong><div class="small muted">${esc(s.open ? s.email || '' : s.community || '')}</div></td>
+        <td>${source(s)}</td>
         <td>${when(s.started_at)}</td><td>${dur(s.started_at, s.finished_at || s.last_seen_at)}</td>
         <td>${s.task_at ? '<span class="pill ok">Yes</span>' : '<span class="pill">No</span>'}</td>
         <td>${s.task2_at ? '<span class="pill ok">Yes</span>' : '<span class="pill">No</span>'}</td>
         <td>${s.finished_at ? '<span class="pill ok">Yes</span>' : '<span class="pill">Not finished</span>'}</td>
         <td>${esc(s.recording)}</td>
-        <td><a href="/admin/session.html?id=${encodeURIComponent(s.id)}">Review →</a></td></tr>`).join('') || '<tr><td colspan="8" class="muted">No sessions yet.</td></tr>';
+        <td><a href="/admin/session.html?id=${encodeURIComponent(s.id)}">Review →</a></td></tr>`).join('') || '<tr><td colspan="9" class="muted">No sessions yet.</td></tr>';
     }
     document.addEventListener('click', async (e) => {
       const c = e.target.closest('[data-copy]'); if (c) return copyText(c.dataset.copy, c);
@@ -132,8 +146,8 @@ window.Admin = (() => {
     });
     $('exportcsv').addEventListener('click', async () => {
       const ps = await api('/api/admin/participants');
-      downloadCSV('all-test-links.csv', [['name', 'email', 'community', 'note', 'link', 'status'],
-        ...ps.map((p) => [p.name, p.email, p.community, p.note, p.link, p.last_finished ? 'finished' : p.sessions ? 'started' : 'not opened'])]);
+      downloadCSV('all-test-links.csv', [['name', 'email', 'how they came', 'community', 'note', 'link', 'status'],
+        ...ps.map((p) => [p.name, p.email, p.open ? 'open link' : 'invited', p.community === 'Open link' ? '' : p.community, p.note, p.link, p.last_finished ? 'finished' : p.sessions ? 'started' : 'not opened'])]);
     });
     load().catch((e) => { people.innerHTML = `<tr><td colspan="5" class="error">${esc(e.message)}</td></tr>`; });
   }
@@ -143,7 +157,7 @@ window.Admin = (() => {
     const d = await api(`/api/admin/sessions/${encodeURIComponent(id)}`);
     const s = d.session, p = d.participant || {};
     document.title = `${p.name} · UX tests`;
-    $('who').textContent = `${p.name}${p.community ? ` · ${p.community}` : ''}`;
+    $('who').textContent = `${p.name}${p.community && p.community !== 'Open link' ? ` · ${p.community}` : ''} · ${p.open ? 'Open link' : 'Invited'}`;
     $('meta').textContent = `${when(s.started_at)} · ${dur(s.started_at, s.finished_at || s.last_seen_at)} · shift sign-up: ${s.task_at ? 'yes' : 'no'} · gave a card: ${s.task2_at ? 'yes' : 'no'} · ${s.finished_at ? 'finished' : 'not finished'} · recording: ${s.recording} · ${s.device || ''}`;
     $('answers').innerHTML = d.answers.map((x) => `<dt>${esc(x.q)}</dt><dd>${esc(x.a) || '<span class="muted">—</span>'}</dd>`).join('');
     $('del').onclick = async () => {

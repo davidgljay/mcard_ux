@@ -1,6 +1,6 @@
 // GET    /api/admin/sessions/:id → session, participant, answers, media info
 // DELETE /api/admin/sessions/:id → deletes its recordings (R2) and rows (D1)
-import { json, bad } from '../../../../lib/util.js';
+import { json, bad, isOpen } from '../../../../lib/util.js';
 import { requireAdmin } from '../../../../lib/admin.js';
 import { deleteSession } from '../../../../lib/r2.js';
 import { QUESTIONS } from '../../../../lib/email.js';
@@ -17,7 +17,7 @@ export async function onRequest({ request, env, params }) {
   const m = await env.DB.prepare('SELECT COUNT(*) AS chunks, MIN(start_ms) AS start_ms, MAX(mime) AS mime, SUM(bytes) AS bytes FROM media WHERE session_id = ?').bind(s.id).first();
   return json({
     session: { ...s, screens: s.screens ? JSON.parse(s.screens) : [] },
-    participant: p,
+    participant: p && { ...p, open: isOpen(p) },
     answers: QUESTIONS.map((q, i) => ({ q, a: a?.[`q${i + 1}`] || '' })),
     media: m && m.chunks ? m : null,
   });

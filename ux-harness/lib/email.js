@@ -1,4 +1,5 @@
 import copy from './copy.json';
+import { isOpen } from './util.js';
 
 // Emails go through Resend's HTTP API. EMAIL_MODE "test" (the default) sends everything to NOTIFY_EMAIL only;
 // "live" sends the participant's thank-you to them with David cc'd. Without RESEND_API_KEY (local dev),
@@ -33,7 +34,7 @@ export async function sendFinishEmails(env, { participant, session, answers }) {
   const qa = QUESTIONS.map((q, i) => ({ q, a: answers?.[`q${i + 1}`] || '' }));
   const notice = {
     to: [env.NOTIFY_EMAIL],
-    subject: `UX test finished: ${participant.name}${participant.community ? ` (${participant.community})` : ''}`,
+    subject: `UX test finished: ${participant.name}${participant.community ? ` (${participant.community})` : ''}${isOpen(participant) ? ' · open link' : ''}`,
     text: `${participant.name} finished the wallet test in about ${mins} min.\nRecording: ${session.recording}\nShift sign-up: ${session.task_at ? 'yes' : 'no'}\nGave a card: ${session.task2_at ? 'yes' : 'no'}\n\n${qa.map((x) => `${x.q}\n${x.a || '—'}`).join('\n\n')}\n\nReview: ${review}`,
     html: `<p><b>${esc(participant.name)}</b> finished the wallet test in about ${mins} min.<br>Recording: ${esc(session.recording)} · Shift sign-up: ${session.task_at ? 'yes' : 'no'} · Gave a card: ${session.task2_at ? 'yes' : 'no'}</p>${qa.map((x) => `<p><b>${esc(x.q)}</b><br>${esc(x.a) || '—'}</p>`).join('')}<p><a href="${review}">Watch the session</a></p>`,
   };

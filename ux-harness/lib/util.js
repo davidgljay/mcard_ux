@@ -29,3 +29,9 @@ export async function readLimited(request, max) {
 }
 
 export const pad = (n) => String(n).padStart(6, '0');
+
+// People who started from the open page (ux.membershipcard.io) get tokens starting "o-";
+// invited people never do. Earlier open sign-ups were marked with the community "Open link".
+export const OPEN_PREFIX = 'o-';
+export const isOpen = (p) => !!p && (String(p.token || '').startsWith(OPEN_PREFIX) || p.community === 'Open link');
+export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;

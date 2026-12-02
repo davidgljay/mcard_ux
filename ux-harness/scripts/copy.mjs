@@ -39,7 +39,7 @@ for (const part of parts) {
 const needed = ['open', 'welcome', 'wireframes', 'recording', 'recording_denied', 'scenario', 'scenario2', 'done_button', 'done_confirm', 'survey', 'thanks', 'invalid', 'rec_on', 'email_thanks'];
 const missing = needed.filter((k) => !sections[k]);
 if (missing.length) { console.error('COPY.md is missing sections:', missing.join(', ')); process.exit(1); }
-if (sections.open.questions.length !== 1) { console.error('The open page needs exactly 1 numbered question (the name prompt).'); process.exit(1); }
+if (sections.open.questions.length !== 2) { console.error('The open page needs exactly 2 numbered questions (name, then email).'); process.exit(1); }
 if (sections.survey.questions.length !== 5) { console.error('The survey needs exactly 5 numbered questions.'); process.exit(1); }
 writeFileSync(here + 'public/copy.json', JSON.stringify(sections, null, 1));
 writeFileSync(here + 'lib/copy.json', JSON.stringify({ questions: sections.survey.questions, email_thanks: sections.email_thanks.text }, null, 1));

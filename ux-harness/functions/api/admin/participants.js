@@ -1,7 +1,7 @@
 // GET  /api/admin/participants        → everyone invited, with session counts
 // POST /api/admin/participants        { name, email, community, note } → { token, link }
 // DELETE /api/admin/participants?token=…  → removes the person and all their sessions and recordings
-import { json, bad, randomId, now } from '../../../lib/util.js';
+import { json, bad, randomId, now, isOpen, OPEN_PREFIX } from '../../../lib/util.js';
 import { requireAdmin } from '../../../lib/admin.js';
 import { deleteSession } from '../../../lib/r2.js';
 
@@ -15,7 +15,7 @@ export async function onRequest({ request, env }) {
       SELECT p.*, COUNT(s.id) AS sessions, MAX(s.started_at) AS last_started, MAX(s.finished_at) AS last_finished
       FROM participants p LEFT JOIN sessions s ON s.token = p.token
       GROUP BY p.token ORDER BY p.created_at DESC`).all();
-    return json(results.map((r) => ({ ...r, link: `${site}/t/${r.token}` })));
+    return json(results.map((r) => ({ ...r, open: isOpen(r), link: `${site}/t/${r.token}` })));
   }
   if (request.method === 'POST') {
     const b = await request.json().catch(() => ({}));
@@ -23,7 +23,8 @@ export async function onRequest({ request, env }) {
     if (!name) return bad('Name is required');
     const email = String(b.email || '').trim().slice(0, 200);
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return bad('That email doesn’t look right');
-    const token = randomId(9); // 12 characters
+    let token = randomId(9); // 12 characters; never the open-page prefix
+    while (token.startsWith(OPEN_PREFIX)) token = randomId(9);
     await env.DB.prepare('INSERT INTO participants (token, name, email, community, note, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(token, name, email || null, String(b.community || '').slice(0, 120) || null, String(b.note || '').slice(0, 1000) || null, now()).run();
     return json({ token, link: `${site}/t/${token}` });
