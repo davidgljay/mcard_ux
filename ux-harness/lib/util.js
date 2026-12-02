@@ -34,4 +34,10 @@ export const pad = (n) => String(n).padStart(6, '0');
 // invited people never do. Earlier open sign-ups were marked with the community "Open link".
 export const OPEN_PREFIX = 'o-';
 export const isOpen = (p) => !!p && (String(p.token || '').startsWith(OPEN_PREFIX) || p.community === 'Open link');
+// What to call someone in a greeting: every word but the last ("Cailleach Dé Weingart-Ryan" → "Cailleach Dé",
+// "Lily Lamboy" → "Lily"); a one-word name is used as is.
+export function firstName(full) {
+  const w = String(full || '').trim().split(/\s+/).filter(Boolean);
+  return w.length > 1 ? w.slice(0, -1).join(' ') : w[0] || 'there';
+}
 export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;

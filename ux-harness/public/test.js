@@ -187,7 +187,9 @@
     let who;
     try { who = await api(`/api/session/start?token=${encodeURIComponent(token)}`); }
     catch { $('step').innerHTML = `<img class="logo" src="/img/logo.png" alt="">${copy.invalid.html}`; return; }
-    first = (who.name || '').trim().split(/\s+/)[0] || 'there';
+    // Every word but the last, so "Cailleach Dé Weingart-Ryan" is greeted as "Cailleach Dé" (same rule as the emails).
+    const w = (who.name || '').trim().split(/\s+/).filter(Boolean);
+    first = w.length > 1 ? w.slice(0, -1).join(' ') : w[0] || 'there';
 
     await show('welcome', { progress: 'Step 1 of 4' });
     const s = await api('/api/session/start', { method: 'POST', body: JSON.stringify({ token, device: `${navigator.userAgent} · ${screen.width}×${screen.height}` }) });
