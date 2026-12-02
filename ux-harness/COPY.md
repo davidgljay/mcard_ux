@@ -87,9 +87,31 @@ Now imagine you're also an **organizer at the Eastside Tenants Union** in your b
 
 Your neighbor in 4B just moved in and wants to join the union.
 
-**Your task:** go to your cards and **give your neighbor a membership card**. When you're finished, feel free to look around, then press the green **Done** button in the corner.
+**Your task:** go to your cards and **give your neighbor a membership card**. When you're finished, feel free to look around, then press the green **Done** button in the upper right corner.
+
+You can see this task again any time with the **Task** button at the top.
 
 → Start part 2
+
+## Part 1 · `task1`
+
+# Part 1: sign up for a volunteer shift
+
+Jo has texted you a link to your new Maple Street Farm membership card.
+
+**Your task:** open Jo's text, accept the card, then use it to **sign up for a volunteer shift**.
+
+You can see this task again any time with the **Task** button at the top. When you're done with everything, press the green **Done** button in the upper right corner.
+
+→ Start part 1
+
+## Task reminder button · `task_button`
+
+Task
+
+## Back to the test · `task_back`
+
+→ Back to the test
 
 ## Done button · `done_button`
 

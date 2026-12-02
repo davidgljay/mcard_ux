@@ -100,13 +100,23 @@
   // ---------- the test ----------
   const screens = [];
   let taskDone = false, task2Done = false;
-  // Part 2: after the shift sign-up, explain the organizer task, then take them to My Cards.
-  async function part2() {
-    const sec = copy.scenario2;
-    $('modal-body').innerHTML = `${fill(sec.html)}<div class="buttons"><button class="btn btn--accent" type="button">${fill(sec.buttons[0])}</button></div>`;
+  // Task cards: part 1 shows when the prototype opens, part 2 after the shift sign-up.
+  // The Task button in the bar shows the current one again.
+  let currentTask = 'task1';
+  async function showTask(key, button) {
+    const sec = copy[key];
+    $('modal-body').innerHTML = `${fill(sec.html)}<div class="buttons"><button class="btn btn--accent" type="button">${fill(button || sec.buttons[0])}</button></div>`;
     $('modal').hidden = false;
     await new Promise((r) => $('modal-body').querySelector('.btn').addEventListener('click', r, { once: true }));
     $('modal').hidden = true;
+  }
+  async function part1() {
+    await showTask('task1');
+    mark('part1', {});
+  }
+  async function part2() {
+    currentTask = 'scenario2';
+    await showTask('scenario2');
     mark('part2', {});
     $('proto').contentWindow?.postMessage({ source: 'ux-harness', type: 'goto', id: 'C1', part2: true }, location.origin);
   }
@@ -114,6 +124,8 @@
     return new Promise((resolve) => {
       $('step').hidden = true; $('test').hidden = false;
       $('done').textContent = copy.done_button.text;
+      $('taskbtn').textContent = copy.task_button.text;
+      $('taskbtn').onclick = () => { mark('task-reminder', { task: currentTask }); showTask(currentTask, copy.task_back.buttons[0]); };
       $('recstop').textContent = copy.rec_on.text.split('·').pop().trim() || 'Stop';
       $('recstop').setAttribute('aria-label', copy.rec_on.text);
       $('recstop').onclick = () => stopCamera('participant');
@@ -132,6 +144,7 @@
       });
       $('proto').src = '/prototype/?test=1';
       mark('test', { state: 'started' });
+      part1();
       $('done').onclick = async () => {
         const sec = copy.done_confirm;
         $('modal-body').innerHTML = `${fill(sec.html)}<div class="buttons">${sec.buttons.map((b, i) => `<button class="btn ${i === 0 ? 'btn--accent' : 'btn--outline'}" data-i="${i}" type="button">${b}</button>`).join('')}</div>`;

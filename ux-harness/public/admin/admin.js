@@ -58,7 +58,7 @@ window.Admin = (() => {
     L1: 'Log in with your card', L2: 'Choose a card', L3: 'No card', L4: 'Logged in', SITE: 'Volunteer shifts site', SITEOK: 'Signed up (part 1 done)',
     C0: 'No cards', C1: 'My Cards', C1S: 'My Cards (search)', C2: 'Card detail', C3: 'Card info & history', C3N: 'Your name on this card',
     C11: 'Someone else’s card', C12: 'Add a resource', M1: 'Messages', M2: 'A message', MU: 'Cards you don’t know', M4: 'Contacts',
-    C2T: 'Tenants union card', G1: 'Give a card', G2: 'Card offer link', G2Q: 'Card offer QR code', G3: 'Card offer sent (task 2 done)',
+    C2T: 'Tenants union card', G1: 'Give a card', G2: 'Card offer link', G2Q: 'Card offer QR code', G3: 'Card offer sent (task 2 done)', G2C: 'Send to their card', G4: 'Update a card they gave', G5: 'Revoke a card they gave', C3T: 'Tenants card lineage', C11R: 'Rosa’s card',
     S1: 'Settings', S2: 'Backup & recovery', S2A: 'Recovery alert', S2C: 'Card may be compromised', S2X: 'Get your cards back', S3: 'Devices & apps', S4: 'Report a bug', S5: 'Notifications',
   };
 
@@ -182,7 +182,7 @@ window.Admin = (() => {
     const items = events.filter((e) => e.type === 5).map((e) => {
       const { tag, payload = {} } = e.data;
       const label = tag === 'screen' ? (SCREENS[payload.id] || payload.id)
-        : tag === 'task' ? '✓ Signed up for a shift' : tag === 'task2' ? '✓ Gave a card' : tag === 'part2' ? 'Started part 2' : tag === 'done' ? 'Pressed Done' : tag === 'test' ? 'Prototype opened'
+        : tag === 'task' ? '✓ Signed up for a shift' : tag === 'task2' ? '✓ Gave a card' : tag === 'part2' ? 'Started part 2' : tag === 'part1' ? 'Started part 1' : tag === 'task-reminder' ? 'Looked at the task again' : tag === 'done' ? 'Pressed Done' : tag === 'test' ? 'Prototype opened'
         : tag === 'recording' ? `Camera ${payload.state}${payload.reason === 'participant' ? ' by participant' : ''}` : tag === 'finished' ? 'Sent answers' : tag;
       return { ms: e.timestamp - t0, label, key: tag !== 'screen' };
     });
