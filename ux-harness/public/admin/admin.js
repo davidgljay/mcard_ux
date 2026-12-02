@@ -83,8 +83,9 @@ window.Admin = (() => {
         <td>${source(p)}</td>
         <td>${esc(p.community === 'Open link' ? '' : p.community || '')}</td>
         <td class="small"><code>${esc(p.link)}</code> <button class="btn btn--outline sm" data-copy="${esc(p.link)}" type="button">Copy</button></td>
+        <td>${p.open ? '<span class="small muted">—</span>' : `<label class="sent"><input type="checkbox" data-sent="${esc(p.token)}" ${p.invited_at ? 'checked' : ''}><span class="track"></span><span class="small">${p.invited_at ? when(p.invited_at).replace(/,.*$/, '') : 'Not yet'}</span></label>`}</td>
         <td>${p.last_finished ? '<span class="pill ok">Finished</span>' : p.sessions ? '<span class="pill">Started</span>' : '<span class="pill">Not opened</span>'}</td>
-        <td><button class="btn btn--outline sm danger" data-del="${esc(p.token)}" data-name="${esc(p.name)}" type="button">Remove</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">No one yet.</td></tr>';
+        <td><button class="btn btn--outline sm danger" data-del="${esc(p.token)}" data-name="${esc(p.name)}" type="button">Remove</button></td></tr>`).join('') || '<tr><td colspan="7" class="muted">No one yet.</td></tr>';
       list.innerHTML = ss.map((s) => `<tr>
         <td><strong>${esc(s.name)}</strong><div class="small muted">${esc(s.open ? s.email || '' : s.community || '')}</div></td>
         <td>${source(s)}</td>
@@ -95,6 +96,17 @@ window.Admin = (() => {
         <td>${esc(s.recording)}</td>
         <td><a href="/admin/session.html?id=${encodeURIComponent(s.id)}">Review →</a></td></tr>`).join('') || '<tr><td colspan="9" class="muted">No sessions yet.</td></tr>';
     }
+    // "Invite sent" toggle: on records today's date; off clears it (for accidental clicks).
+    people.addEventListener('change', async (e) => {
+      const box = e.target.closest('[data-sent]'); if (!box) return;
+      const label = box.parentElement.querySelector('.small');
+      box.disabled = true;
+      try {
+        const r = await api(`/api/admin/participants?token=${encodeURIComponent(box.dataset.sent)}`, { method: 'PATCH', body: JSON.stringify({ invited: box.checked }) });
+        label.textContent = r.invited_at ? when(r.invited_at).replace(/,.*$/, '') : 'Not yet';
+      } catch (err) { box.checked = !box.checked; alert(err.message); }
+      box.disabled = false;
+    });
     document.addEventListener('click', async (e) => {
       const c = e.target.closest('[data-copy]'); if (c) return copyText(c.dataset.copy, c);
       const d = e.target.closest('[data-del]');
@@ -146,8 +158,9 @@ window.Admin = (() => {
     });
     $('exportcsv').addEventListener('click', async () => {
       const ps = await api('/api/admin/participants');
-      downloadCSV('all-test-links.csv', [['name', 'email', 'how they came', 'community', 'note', 'link', 'status'],
-        ...ps.map((p) => [p.name, p.email, p.open ? 'open link' : 'invited', p.community === 'Open link' ? '' : p.community, p.note, p.link, p.last_finished ? 'finished' : p.sessions ? 'started' : 'not opened'])]);
+      const day = (ms) => ms ? new Date(ms).toISOString().slice(0, 10) : '';
+      downloadCSV('all-test-links.csv', [['name', 'email', 'how they came', 'community', 'note', 'link', 'invite sent', 'status'],
+        ...ps.map((p) => [p.name, p.email, p.open ? 'open link' : 'invited', p.community === 'Open link' ? '' : p.community, p.note, p.link, day(p.invited_at), p.last_finished ? 'finished' : p.sessions ? 'started' : 'not opened'])]);
     });
     load().catch((e) => { people.innerHTML = `<tr><td colspan="5" class="error">${esc(e.message)}</td></tr>`; });
   }

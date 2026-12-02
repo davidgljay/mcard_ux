@@ -19,6 +19,13 @@ td { padding: 10px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
 .pill.ok { background: var(--green-200); }
 .pill.open { background: #fff; border: 1.5px dashed var(--muted); }
 .filters { display: flex; gap: 8px; align-items: center; margin-top: 28px; position: sticky; top: 0; background: #fff; padding: 8px 0; z-index: 2; }
+.sent { display: flex; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer; }
+.sent input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sent .track { width: 38px; height: 22px; border-radius: 999px; background: #d9d6cc; position: relative; transition: background .15s; flex: none; }
+.sent .track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+.sent input:checked + .track { background: var(--green-600); }
+.sent input:checked + .track::after { left: 19px; }
+.sent input:focus-visible + .track { outline: 2px solid var(--navy); outline-offset: 2px; }
 .filters .btn.on { background: var(--navy); color: #fff; border-color: var(--navy); }
 .small { font-size: 13px; }
 .btn.sm { padding: 8px 12px; min-height: 0; font-size: 13px; }
