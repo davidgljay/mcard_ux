@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Screen, T, PhysicalCard, Section, AppGrid, Box, Button, Notice } from '../kit';
-import { community as c } from '../data';
+import { community as c, openSite } from '../data';
 
 // J5: the payoff right after claiming. "Continue" leads to the notification ask, one step at a time.
 export default function J5Unlocked({ go, empty }: { go: (id: string) => void; empty?: boolean }) {
@@ -13,7 +13,7 @@ export default function J5Unlocked({ go, empty }: { go: (id: string) => void; em
       <Section title="What this card unlocks">
         {empty
           ? <Box dashed style={{ padding: 14 }}><T s="small">Nothing to open yet. {c.name} hasn’t added any sites. When they do, they’ll show up here.</T></Box>
-          : <AppGrid items={[...c.sites.map((s) => ({ name: s.name, onPress: () => go('L1') })), ...c.links.map((l) => ({ name: l.name }))]} onAdd={() => go('C12')} />}
+          : <AppGrid items={c.sites.map((s) => ({ name: s.name, onPress: () => { openSite(s); go('L1'); } }))} onAdd={() => go('C12')} />}
       </Section>
     </Screen>
   );

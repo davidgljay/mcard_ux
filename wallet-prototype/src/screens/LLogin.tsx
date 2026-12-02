@@ -11,7 +11,7 @@ export function L1Login({ go }: { go: (id: string) => void }) {
   const [picking, setPicking] = useState(false);
   return (
     <Screen
-      overlay={confirm ? <FaceIdSheet title="Sign in with your passkey?" account="Lena Ortiz" signIn onDone={() => { session.loggedIn = true; go('L4'); }} onCancel={() => setConfirm(false)} /> : null}
+      overlay={confirm ? <FaceIdSheet title="Sign in with your passkey?" account="Lena Ortiz" signIn onDone={() => { session.loggedIn[site.domain] = true; go('L4'); }} onCancel={() => setConfirm(false)} /> : null}
       footer={<>
         <Button label="Log in" onPress={() => setConfirm(true)} />
         <Button label="Not now" kind="quiet" onPress={() => go('back')} />
@@ -33,7 +33,7 @@ export function L1Login({ go }: { go: (id: string) => void }) {
             </View>)}
       </Section>
       <Section title="Using">
-        <MiniCard community={c.name} type={c.cardType} />
+        <MiniCard community={site.card.community} type={site.card.type} />
         <Pressable onPress={() => go('L2')}><T s="small" style={{ textDecorationLine: 'underline' }}>Use a different card</T></Pressable>
       </Section>
     </Screen>
@@ -96,7 +96,7 @@ function BrowserTabs({ go }: { go: (id: string) => void }) {
   return (
     <View style={{ paddingTop: 34, paddingHorizontal: 10 }}>
       <View style={{ flexDirection: 'row', gap: 4 }}>
-        {tab('My Cards', false, () => go('C2'))}
+        {tab('My Cards', false, () => go(site.cardScreen))}
         {tab(site.name, true)}
       </View>
       <View style={{ borderTopWidth: 0, borderBottomWidth: 1.5, borderColor: '#222', paddingVertical: 6 }}>
@@ -106,18 +106,18 @@ function BrowserTabs({ go }: { go: (id: string) => void }) {
   );
 }
 
-const shifts = ['Sat · Harvest, 9–12', 'Sun · Compost, 10–12', 'Wed · Seedlings, 4–6'];
-
 // The stand-in site. Before login it asks for a card (this is how "a site that asks" opens L1);
-// after login it lists shifts with Sign up buttons.
+// after login it lists the site's items with an action button each.
 export function SiteMock({ go }: { go: (id: string) => void }) {
-  if (!session.loggedIn) {
+  const [done, setDone] = useState<string[]>([]);
+  const shifts = site.domain === 'shifts.maplestreetfarm.org'; // the user test's task site
+  if (!session.loggedIn[site.domain]) {
     return (
       <Screen header={<BrowserTabs go={go} />}>
-        <T s="big">Volunteer shifts</T>
-        <T muted>{site.owner} members can sign up for shifts here.</T>
+        <T s="big">{site.name}</T>
+        <T muted>For {site.owner} members.</T>
         <Box style={{ padding: 16, gap: 12 }}>
-          <T>Log in to see open shifts</T>
+          <T>Log in to continue</T>
           <Button label={`Log in with your ${site.owner} card`} onPress={() => go('L1')} />
         </Box>
         <T s="small" muted center>Partner site, not My Cards</T>
@@ -127,13 +127,15 @@ export function SiteMock({ go }: { go: (id: string) => void }) {
   return (
     <Screen header={<BrowserTabs go={go} />}>
       <T s="big">Welcome, Lena</T>
-      <T muted>Upcoming shifts at {site.owner}</T>
-      {shifts.map((x) => (
+      <T muted>{site.intro}</T>
+      {site.items.map((x) => (
         <Box key={x} style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <T style={{ flex: 1 }}>{x}</T>
-          <Pressable onPress={() => go('SITEOK')} style={{ borderWidth: 1.5, borderColor: '#222', borderRadius: 8, paddingVertical: 6, paddingHorizontal: 12 }}>
-            <T s="small">Sign up</T>
-          </Pressable>
+          {done.includes(x) ? <T s="small" muted>{site.done} ✓</T> : (
+            <Pressable onPress={() => (shifts ? go('SITEOK') : setDone([...done, x]))} style={{ borderWidth: 1.5, borderColor: '#222', borderRadius: 8, paddingVertical: 6, paddingHorizontal: 12 }}>
+              <T s="small">{site.action}</T>
+            </Pressable>
+          )}
         </Box>
       ))}
       <T s="small" muted center>Partner site, not My Cards</T>

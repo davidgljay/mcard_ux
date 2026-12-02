@@ -13,7 +13,7 @@ export default function J1InviteReview({ go }: { go: (id: string) => void }) {
       <T s="big">You’ve been offered a card</T>
       <PhysicalCard community={c.name} type={c.cardType} granter={`Offered by ${c.granter}, ${c.granterTitle}`} onGranter={() => go('C11')} />
       <Section title="What this card unlocks">
-        <AppGrid items={[...c.sites.map((s) => ({ name: s.name })), ...c.links.map((l) => ({ name: l.name }))]} />
+        <AppGrid items={c.sites.map((s) => ({ name: s.name }))} />
       </Section>
       <T s="small" muted>{c.slotsLeft} of {c.slots} cards left · Link works until {c.expires} · No phone number or email needed</T>
       <T s="small" muted center>{c.granter} won’t be told if you decline.</T>

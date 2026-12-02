@@ -3,7 +3,7 @@ import { View, Pressable } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Screen, Header, PhysicalCard, Section, AppGrid, Button, T, Box, Input, Notice } from '../kit';
 import { ink, pencil, faint, paper, wash } from '../theme';
-import { tenants as t } from '../data';
+import { tenants as t, openSite } from '../data';
 import { TEST, emit, session } from '../testmode';
 
 // Giving a card (Lena as an organizer at the Eastside Tenants Union).
@@ -82,7 +82,7 @@ export function C2Tenants({ go }: { go: (id: string) => void }) {
         onPress={() => go('C3T')} onVerified={() => go('C3T')} onGranter={() => go('C11R')} onInfo={() => go('C3T')} />
       <Button label="Give someone a card" kind="secondary" onPress={() => go('G1')} />
       <Section title="What this card unlocks">
-        <AppGrid items={[...t.sites.map((s) => ({ name: s.name })), ...t.links.map((l) => ({ name: l.name }))]} onAdd={() => go('C12')} />
+        <AppGrid items={t.sites.map((s) => ({ name: s.name, onPress: () => { openSite(s); go('L1'); } }))} onAdd={() => go('C12')} />
       </Section>
       <Section title="Cards you’ve given">
         <GivenRows onMenu={setMenu} />

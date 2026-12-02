@@ -9,14 +9,7 @@ export const community = {
   slotsLeft: 12,
   slots: 40,
   expires: 'Dec 31',
-  sites: [
-    { name: 'Volunteer shifts', note: 'Sign up for a shift' },
-    { name: 'Claim food from the farm', note: 'This week’s share' },
-    { name: 'Tool library', note: 'Borrow a tool' },
-    { name: 'Workday calendar', note: 'See what’s planned' },
-    { name: 'Seed swap', note: 'Trade seeds' },
-  ],
-  links: [{ name: 'Farm group chat', note: 'Opens WhatsApp' }, { name: 'Farm website', note: 'Opens in browser' }],
+  sites: [] as Site[], // filled in below
 };
 
 // Rosa gave Lena her tenants union card.
@@ -55,8 +48,7 @@ export const tenants = {
   holder: 'Lena Ortiz',
   granter: 'Rosa Medina',
   granterTitle: 'Board chair',
-  sites: [{ name: 'Repair requests' }, { name: 'Meeting sign-in' }, { name: 'Know your rights' }],
-  links: [{ name: 'Building group chat' }],
+  sites: [] as Site[], // filled in below
   given: [
     { name: 'Marcus Lee', type: 'Member', status: 'Accepted' },
     { name: 'Tam Nguyen', type: 'Member', status: 'Accepted' },
@@ -72,14 +64,32 @@ export const tenants = {
   offerEnds: 'Dec 8',
 };
 
-// A site asking for a card login (card login flow).
-export const site = {
-  name: 'Volunteer shifts',
-  owner: 'Maple Street Farm',
-  domain: 'shifts.maplestreetfarm.org',
-  shares: ['That you hold a Maple Street Farm card'],
-  asksForName: true,
+// Sites a card unlocks. Each opens the card login (L1) and then its own stand-in page.
+export type Site = {
+  name: string; owner: string; domain: string; shares: string[]; asksForName?: boolean;
+  card: { community: string; type: string }; cardScreen: string; // the card that logs in, and its detail screen
+  intro: string; items: string[]; action: string; done: string; // the stand-in page after login
 };
+const farmCard = { community: community.name, type: community.cardType };
+const tenantsCard = { community: tenants.name, type: tenants.cardType };
+community.sites.push(
+  { name: 'Volunteer shifts', owner: community.name, domain: 'shifts.maplestreetfarm.org', shares: ['That you hold a Maple Street Farm card'], asksForName: true,
+    card: farmCard, cardScreen: 'C2', intro: 'Upcoming shifts', items: ['Sat · Harvest, 9–12', 'Sun · Compost, 10–12', 'Wed · Seedlings, 4–6'], action: 'Sign up', done: 'Signed up' },
+  { name: 'Food share', owner: community.name, domain: 'food.maplestreetfarm.org', shares: ['That you hold a Maple Street Farm card'], asksForName: true,
+    card: farmCard, cardScreen: 'C2', intro: 'This week’s share · pick up Thursday 4–7', items: ['Veggie box', 'Half dozen eggs', 'Fruit add-on'], action: 'Claim', done: 'Claimed' },
+  { name: 'Tool library', owner: community.name, domain: 'tools.maplestreetfarm.org', shares: ['That you hold a Maple Street Farm card'],
+    card: farmCard, cardScreen: 'C2', intro: 'Borrow for up to a week', items: ['Wheelbarrow', 'Post-hole digger', 'Pruning shears'], action: 'Borrow', done: 'Reserved' },
+);
+tenants.sites.push(
+  { name: 'Repair requests', owner: tenants.name, domain: 'repairs.eastsidetenants.org', shares: ['That you hold an Eastside Tenants Union card', 'Your card type: Organizer'], asksForName: true,
+    card: tenantsCard, cardScreen: 'C2T', intro: 'Report a problem in your building', items: ['Heat or hot water', 'Leaks or mold', 'Pests'], action: 'Report', done: 'Reported' },
+  { name: 'Meeting sign-in', owner: tenants.name, domain: 'meet.eastsidetenants.org', shares: ['That you hold an Eastside Tenants Union card'], asksForName: true,
+    card: tenantsCard, cardScreen: 'C2T', intro: 'Upcoming meetings', items: ['General meeting · Thu Dec 10, 7pm', 'Building captains · Mon Dec 14, 6:30pm'], action: 'RSVP', done: 'Going' },
+);
+
+// The site being logged in to right now. Screens set it with openSite before going to L1 or SITE.
+export const site: Site = { ...community.sites[0] };
+export function openSite(s: Site) { Object.assign(site, s); }
 export const redirect = 'shifts.maplestreetfarm.org';
 
 // My cards. The first is on top; the rest are stacked below.
