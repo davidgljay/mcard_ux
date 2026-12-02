@@ -24,7 +24,7 @@ export function C0Empty({ go }: { go: (id: string) => void }) {
       <T s="title" center>No cards yet</T>
       <T center muted>Cards come from communities you belong to. When someone sends you an invite link, open it here.</T>
       <Button label="Try it out" onPress={() => go('J1')} />
-      <Pressable onPress={() => go('S2X')}><T s="small" center style={{ textDecorationLine: 'underline' }}>I already have a wallet</T></Pressable>
+      <Pressable onPress={() => go('S2X')}><T s="small" center style={{ textDecorationLine: 'underline' }}>I already have cards</T></Pressable>
     </Screen>
   );
 }

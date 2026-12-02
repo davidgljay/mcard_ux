@@ -18,7 +18,7 @@ export default function S1Settings({ go }: { go: (id: string) => void }) {
         <Pressable><T s="small" style={{ textDecorationLine: 'underline' }}>+ Add a name</T></Pressable>
         <T s="small" muted>Names are yours to choose. Each community only sees the name you use with its card.</T>
       </Section>
-      <Section title="Wallet">
+      <Section title="My Cards">
         <Row label="Notifications" onPress={() => go('S5')} />
         <Row label="Backup and recovery" onPress={() => go('S2')} />
         <Row label="Devices and apps" onPress={() => go('S3')} />

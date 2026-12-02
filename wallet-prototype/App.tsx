@@ -28,7 +28,7 @@ const groups: { title: string; screens: Record<string, { name: string; C: React.
   { title: 'Hero flow: join', screens: {
     SMS: { name: 'Text message from Jo (the user test starts here)', C: SMSInvite },
     J1: { name: 'Invite review', C: J1InviteReview },
-    J4: { name: 'Save to your phone (new wallet)', C: J4NewWallet },
+    J4: { name: 'Save to your phone (first card)', C: J4NewWallet },
     J5: { name: 'You’re in: what this card unlocks', C: J5Unlocked },
     J5N: { name: 'Hear from the community? (notifications)', C: J5Notify },
     J6: { name: 'Leaving for the community’s site', C: J6Leaving },
@@ -44,14 +44,14 @@ const groups: { title: string; screens: Record<string, { name: string; C: React.
     J3: { name: 'Invite link has ended', C: J3Expired },
     J3F: { name: 'Invite link is full', C: J3Full },
     J4S: { name: 'Save to your phone, slow connection', C: J4Slow },
-    J4E: { name: 'Adding to an existing wallet', C: J4Existing },
+    J4E: { name: 'Adding to cards you already have', C: J4Existing },
     J5E: { name: 'You’re in, but no sites yet', C: J5Empty },
   } },
   { title: 'Log in: other states', screens: {
     L2: { name: 'Choose a card', C: L2Choose },
     L3: { name: 'You don’t have the card required', C: L3NoCard },
   } },
-  { title: 'Wallet', screens: {
+  { title: 'My Cards', screens: {
     C0: { name: 'No cards yet', C: C0Empty },
     C1: { name: 'My Cards', C: C1MyCards },
     C1S: { name: 'My Cards, searching “farm”', C: C1Spread },
@@ -81,7 +81,7 @@ const groups: { title: string; screens: Record<string, { name: string; C: React.
   { title: 'Settings', screens: {
     S1: { name: 'Settings (your names)', C: S1Settings },
     S2: { name: 'Backup and recovery', C: S2Backup },
-    S2A: { name: 'Backup and recovery: someone is recovering your wallet', C: S2Alert },
+    S2A: { name: 'Backup and recovery: someone is recovering your cards', C: S2Alert },
     S2C: { name: 'My card may be compromised', C: S2Compromised },
     S2X: { name: 'Get your cards back (new phone)', C: S2Recover },
     S3: { name: 'Devices and apps', C: S3Devices },
@@ -123,7 +123,7 @@ export default function App() {
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: FULL ? 0 : TEST ? 8 : 24, backgroundColor: TEST ? '#fff' : '#fafafa' }}>
       {s ? <s.C key={stack.length + id} go={go} /> : stubs[id] ? <Stub go={go} id={id} name={stubs[id]} /> : (
         <ScrollView contentContainerStyle={{ gap: 6, padding: 24 }}>
-          <T s="big">Wallet prototype</T>
+          <T s="big">My Cards prototype</T>
           <T s="small" muted>Start the hero flow at J1. Every screen is also reachable here by its ID.</T>
           {groups.map((g) => (
             <View key={g.title} style={{ gap: 4, marginTop: 10 }}>

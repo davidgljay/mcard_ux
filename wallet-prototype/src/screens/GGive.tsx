@@ -143,7 +143,7 @@ export function G2Card({ go }: { go: (id: string) => void }) {
   return (
     <Screen header={<Header back="Back" onBack={() => go('back')} />} footer={<Button label={pick ? `Send to ${pick.split(' ')[0]}` : 'Choose someone'} onPress={pick ? send : undefined} />}>
       <T s="big">Send to their card</T>
-      <T muted>People whose cards you’ve seen in your other communities. The offer goes straight to their wallet, so no one else can use it.</T>
+      <T muted>People whose cards you’ve seen in your other communities. The offer goes straight to them, so no one else can use it.</T>
       {t.known.map((k) => (
         <Choice key={k.name} icon="user" title={k.name} sub={k.via} selected={pick === k.name} onPress={() => setPick(k.name)} />
       ))}
@@ -172,7 +172,7 @@ function ShareSheet({ onPick, onCancel }: { onPick: () => void; onCancel: () => 
           ))}
         </View>
         <Pressable onPress={onCancel}><T center>Cancel</T></Pressable>
-        <T s="small" muted center>Your phone’s share menu · not part of the wallet</T>
+        <T s="small" muted center>Your phone’s share menu · not part of My Cards</T>
       </View>
     </View>
   );
@@ -231,7 +231,7 @@ export function G3Sent({ go }: { go: (id: string) => void }) {
   const [, redraw] = useState(0);
   useEffect(() => { emit('task', { id: 'grant-card' }); }, []);
   const how = session.grant.how;
-  const title = how === 'card' ? `Sent to ${Who()}’s wallet` : how === 'qr' ? 'Card offer scanned' : 'Card offer sent';
+  const title = how === 'card' ? `Sent to ${Who()}` : how === 'qr' ? 'Card offer scanned' : 'Card offer sent';
   return (
     <Screen header={<Header back="Card" onBack={() => go('C2T')} />}
       overlay={menu ? <GivenMenu g={menu} go={go} onClose={() => { setMenu(null); redraw((n) => n + 1); }} /> : null}>

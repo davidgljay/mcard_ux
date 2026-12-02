@@ -144,11 +144,11 @@ Recording · Stop
 
 ## Thank-you email · `email_thanks`
 
-Subject: Thank you for testing the Membership Card wallet
+Subject: Thank you for testing the Membership Card site
 
 Hi {first},
 
-Thank you for trying the Membership Card wallet prototype. Your feedback goes straight into the next version.
+Thank you for trying the Membership Card site prototype. Your feedback goes straight into the next version.
 
 If you have more thoughts, or want your recording deleted, just reply to this email.
 

@@ -12,7 +12,7 @@ export default function J6Leaving({ go }: { go: (id: string) => void }) {
         <T s="small" muted>{c.granter}’s invite sends new members here.</T>
       </Box>
       <Button label="Continue" onPress={() => go('SITE')} />
-      <Button label="Stay in my wallet" kind="quiet" onPress={() => go('C1')} />
+      <Button label="Stay in My Cards" kind="quiet" onPress={() => go('C1')} />
     </Screen>
   );
 }

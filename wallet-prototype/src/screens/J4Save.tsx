@@ -3,7 +3,7 @@ import { View, Pressable } from 'react-native';
 import { Screen, T, PhysicalCard, Button, FaceIdSheet, Steps, Box, NamePicker } from '../kit';
 import { community as c, myNames } from '../data';
 
-const stepsNew = ['Creating your wallet', 'Creating your card', `Checking with ${c.name}`, 'Done'];
+const stepsNew = ['Setting up My Cards', 'Creating your card', `Checking with ${c.name}`, 'Done'];
 const stepsExisting = ['Creating your card', `Checking with ${c.name}`, 'Done'];
 
 function Progress({ steps, go, slow }: { steps: string[]; go: (id: string) => void; slow?: boolean }) {
@@ -30,7 +30,7 @@ export function J4NewWallet({ go, slow }: { go: (id: string) => void; slow?: boo
   const [name, setName] = useState('');
   return (
     <Screen
-      overlay={phase === 'prompt' ? <FaceIdSheet title="Save a passkey for your card wallet?" account={name || 'you'} onDone={() => setPhase('working')} onCancel={() => setPhase('intro')} /> : null}
+      overlay={phase === 'prompt' ? <FaceIdSheet title="Save a passkey for My Cards?" account={name || 'you'} onDone={() => setPhase('working')} onCancel={() => setPhase('intro')} /> : null}
       footer={phase !== 'working' ? <Button label="Save to my phone" onPress={() => setPhase('prompt')} /> : null}>
       <View style={{ height: 20 }} />
       <T s="big">Save this card to your phone</T>
@@ -38,9 +38,9 @@ export function J4NewWallet({ go, slow }: { go: (id: string) => void; slow?: boo
       {phase !== 'working' && (
         <>
           <NamePicker names={[]} value={name} onChange={setName} prompt="What should people call you?" autofill="Lena Ortiz" />
-          <T>Your phone keeps your wallet yours, using the same lock you already use (Face ID, fingerprint or PIN). No password, no email.</T>
+          <T>Your phone keeps your cards yours, using the same lock you already use (Face ID, fingerprint or PIN). No password, no email.</T>
           <T s="small" muted>It’s saved with your phone’s backup, so a new phone can get it back.</T>
-          <Pressable onPress={() => go('S2X')}><T s="small" center style={{ textDecorationLine: 'underline' }}>I already have a wallet</T></Pressable>
+          <Pressable onPress={() => go('S2X')}><T s="small" center style={{ textDecorationLine: 'underline' }}>I already have cards</T></Pressable>
         </>
       )}
       {phase === 'working' && <Progress steps={stepsNew} go={go} slow={slow} />}
@@ -56,10 +56,10 @@ export function J4Existing({ go }: { go: (id: string) => void }) {
   const [name, setName] = useState(myNames[0].name);
   return (
     <Screen
-      overlay={phase === 'prompt' ? <FaceIdSheet title="Use your passkey for your card wallet?" account={name} signIn onDone={() => setPhase('working')} onCancel={() => setPhase('name')} /> : null}
-      footer={phase !== 'working' ? <Button label="Add to my wallet" onPress={() => setPhase('prompt')} /> : null}>
+      overlay={phase === 'prompt' ? <FaceIdSheet title="Use your passkey for My Cards?" account={name} signIn onDone={() => setPhase('working')} onCancel={() => setPhase('name')} /> : null}
+      footer={phase !== 'working' ? <Button label="Add to My Cards" onPress={() => setPhase('prompt')} /> : null}>
       <View style={{ height: 20 }} />
-      <T s="big">Adding to your wallet</T>
+      <T s="big">Adding to My Cards</T>
       <PhysicalCard community={c.name} type={c.cardType} holder={name || undefined} granter={`Offered by ${c.granter}`} />
       {phase !== 'working' && (
         <>

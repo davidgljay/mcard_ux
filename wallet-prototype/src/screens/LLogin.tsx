@@ -64,7 +64,7 @@ export function L3NoCard({ go }: { go: (id: string) => void }) {
   return (
     <Screen>
       <Notice icon="credit-card" title="You don’t have the card required">
-        <T center muted>{site.name} needs a {site.owner} card. There isn’t one in your wallet.</T>
+        <T center muted>{site.name} needs a {site.owner} card. There isn’t one in My Cards.</T>
       </Notice>
       <T center>If you belong to {site.owner}, ask a card granter there for an invite.</T>
       <Button label="Close" kind="secondary" onPress={() => go('back')} />
@@ -96,7 +96,7 @@ function BrowserTabs({ go }: { go: (id: string) => void }) {
   return (
     <View style={{ paddingTop: 34, paddingHorizontal: 10 }}>
       <View style={{ flexDirection: 'row', gap: 4 }}>
-        {tab('Card wallet', false, () => go('C2'))}
+        {tab('My Cards', false, () => go('C2'))}
         {tab(site.name, true)}
       </View>
       <View style={{ borderTopWidth: 0, borderBottomWidth: 1.5, borderColor: '#222', paddingVertical: 6 }}>
@@ -120,7 +120,7 @@ export function SiteMock({ go }: { go: (id: string) => void }) {
           <T>Log in to see open shifts</T>
           <Button label={`Log in with your ${site.owner} card`} onPress={() => go('L1')} />
         </Box>
-        <T s="small" muted center>Partner site, not the wallet</T>
+        <T s="small" muted center>Partner site, not My Cards</T>
       </Screen>
     );
   }
@@ -136,7 +136,7 @@ export function SiteMock({ go }: { go: (id: string) => void }) {
           </Pressable>
         </Box>
       ))}
-      <T s="small" muted center>Partner site, not the wallet</T>
+      <T s="small" muted center>Partner site, not My Cards</T>
     </Screen>
   );
 }
@@ -155,7 +155,7 @@ export function SiteSignedUp({ go }: { go: (id: string) => void }) {
           <T>Part 2 starts in a moment.</T>
         </Box>
       ) : <Button label="Back to shifts" kind="secondary" onPress={() => go('back')} />}
-      <T s="small" muted center>Partner site, not the wallet</T>
+      <T s="small" muted center>Partner site, not My Cards</T>
     </Screen>
   );
 }

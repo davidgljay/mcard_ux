@@ -42,14 +42,14 @@ export function S2Backup({ go, alert }: { go: (id: string) => void; alert?: bool
       <T s="big">Backup and recovery</T>
       {alert && (
         <Box style={{ padding: 14, gap: 8, borderWidth: 3 }}>
-          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Feather name="alert-triangle" size={20} color={ink} /><T s="title">Someone is recovering your wallet</T></View>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Feather name="alert-triangle" size={20} color={ink} /><T s="title">Someone is recovering your cards</T></View>
           <T s="small">A recovery was started from a new device on Nov 28 at 9:40 pm. If it wasn’t you, cancel it. Otherwise it finishes in 2 days, 3 hours.</T>
           <Button label="This wasn’t me, cancel it" />
           <Button label="It was me" kind="quiet" />
         </Box>
       )}
       <Box style={{ padding: 14, gap: 6 }}>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Feather name="check-circle" size={20} color={ink} /><T>Your wallet is backed up</T></View>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Feather name="check-circle" size={20} color={ink} /><T>Your cards are backed up</T></View>
         <T s="small" muted>Your passkey is saved with your phone’s backup, so a new phone signed in to the same account can get your cards back.</T>
       </Box>
       <Section title="Extra backups">
@@ -61,7 +61,7 @@ export function S2Backup({ go, alert }: { go: (id: string) => void; alert?: bool
         <Row label="Paper backup" value="Not added" onPress={() => {}} />
       </Section>
       <Section title="Recovery alerts">
-        <T s="small" muted>If anyone starts recovering your wallet, we’ll tell you here and you’ll have 72 hours to stop it.</T>
+        <T s="small" muted>If anyone starts recovering your cards, we’ll tell you here and you’ll have 72 hours to stop it.</T>
         <Row label="Email" value="l•••@gmail.com" onPress={() => {}} />
         <Row label="Text message" value="Add" onPress={() => {}} />
         <Row label="Trusted contact" value="Add" onPress={() => {}} />
@@ -80,7 +80,7 @@ export function S2Compromised({ go }: { go: (id: string) => void }) {
   const options = [
     { t: 'I lost a phone or computer', d: 'Remove that device so it can’t use your cards.', go: 'S3' },
     { t: 'Someone may have used my card', d: 'Replace your card’s key. Your card stays the same, and old messages stay trusted.' },
-    { t: 'My whole wallet may be in someone else’s hands', d: 'Stop all your cards now. Your communities will be told it’s for your safety, not because of anything you did.' },
+    { t: 'All my cards may be in someone else’s hands', d: 'Stop all your cards now. Your communities will be told it’s for your safety, not because of anything you did.' },
   ];
   return (
     <Screen header={<Header back="Backup and recovery" onBack={() => go('back')} />}>
@@ -112,10 +112,10 @@ export function S2Recover({ go }: { go: (id: string) => void }) {
   return (
     <Screen header={<Header back="Back" onBack={() => go('back')} />}>
       <T s="big">Get your cards back</T>
-      <T muted>Choose how you backed up your wallet.</T>
+      <T muted>Choose how you backed up your cards.</T>
       <Pressable onPress={() => go('C1')}><Box style={{ padding: 12, gap: 4 }}><T>Use my passkey</T><T s="small" muted>If this phone uses the same account as your old one, your cards come back right away.</T></Box></Pressable>
       <Pressable onPress={() => go('C1')}><Box style={{ padding: 12, gap: 4 }}><T>Use my security key or paper backup</T><T s="small" muted>Hold your key to the phone, or scan your paper backup.</T></Box></Pressable>
-      <Pressable onPress={() => setStarted(true)}><Box dashed style={{ padding: 12, gap: 4 }}><T>I don’t have any of these</T><T s="small" muted>Start a recovery with your wallet provider. It takes 72 hours, so a thief can’t rush it.</T></Box></Pressable>
+      <Pressable onPress={() => setStarted(true)}><Box dashed style={{ padding: 12, gap: 4 }}><T>I don’t have any of these</T><T s="small" muted>Start a recovery with your backup provider. It takes 72 hours, so a thief can’t rush it.</T></Box></Pressable>
     </Screen>
   );
 }
