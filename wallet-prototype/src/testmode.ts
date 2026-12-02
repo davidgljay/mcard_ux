@@ -14,7 +14,12 @@ export function emit(type: string, data: Record<string, unknown> = {}) {
 }
 
 // Small shared state for the stand-in partner site.
-export const session: { loggedIn: boolean; part2: boolean; grant: { name: string; how: 'link' | 'qr' } } = { loggedIn: false, part2: false, grant: { name: '', how: 'link' } };
+export const session: {
+  loggedIn: boolean; part2: boolean;
+  grant: { name: string; how: 'card' | 'link' | 'qr'; sent?: boolean };
+  given: Record<string, { type?: string; status?: string }>; // changes to cards Lena has given
+  target: string; // the given card being updated or revoked
+} = { loggedIn: false, part2: false, grant: { name: '', how: 'card' }, given: {}, target: '' };
 
 // In the user test the wallet is brand new: part 1 has only the farm card; part 2 adds the tenants union card.
 export function testCards<T extends { community: string; type: string }>(cards: T[]): T[] {

@@ -82,16 +82,18 @@ function Icon({ name, label, onPress, badge }: { name: 'inbox' | 'settings'; lab
 }
 
 // A card drawn like a physical card (credit-card proportions), at most a third of the screen.
-export function PhysicalCard({ community, type, holder, granter, onGranter, onVerified, onInfo, fine, fineOpen }: {
+export function PhysicalCard({ community, type, holder, granter, onGranter, onVerified, onInfo, onPress, verifiedBy, fine, fineOpen }: {
   community: string; type: string; holder?: string; granter: string;
   onGranter?: () => void; onVerified?: () => void; onInfo?: () => void;
+  onPress?: () => void; // tapping the card itself (opens its lineage)
+  verifiedBy?: string; // the community's web address that vouches for its card types
   fine?: { label: string; value?: string }[];
   fineOpen?: boolean; // on a screen dedicated to this card, show the fine print in full with no toggle
 }) {
   const [opened, setOpen] = useState(false);
   const open = fineOpen || opened;
   return (
-    <View style={k.pcard}>
+    <Pressable disabled={!onPress} onPress={onPress} style={k.pcard}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={k.logo}><T s="small" muted>logo</T></View>
         <View style={{ flex: 1 }}>
@@ -125,14 +127,14 @@ export function PhysicalCard({ community, type, holder, granter, onGranter, onVe
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, flexWrap: 'wrap' }}>
           <Pressable onPress={onVerified} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Feather name="check-circle" size={16} color={ink} />
-            <T s="small" style={{ textDecorationLine: onVerified ? 'underline' : 'none' }}>Verified</T>
+            <T s="small" style={{ textDecorationLine: onVerified ? 'underline' : 'none' }}>Verified{verifiedBy ? ` · ${verifiedBy}` : ''}</T>
           </Pressable>
           <T s="small" muted>·</T>
           <Pressable onPress={onGranter}><T s="small" style={{ textDecorationLine: 'underline' }}>{granter}</T></Pressable>
         </View>
         {onInfo ? <Pressable onPress={onInfo}><T s="small" style={{ textDecorationLine: 'underline' }}>Info & history</T></Pressable> : null}
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -366,13 +368,21 @@ export function Field({ label, placeholder }: { label: string; placeholder: stri
 }
 
 // A real text box, in the sketch style.
-export function Input({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+// autofill: in the wireframe, tapping the field fills in this value instead of asking people to type.
+export function Input({ value, onChange, placeholder, autofill }: { value: string; onChange: (v: string) => void; placeholder?: string; autofill?: string }) {
+  if (autofill !== undefined) {
+    return (
+      <Pressable onPress={() => onChange(autofill)} style={{ borderWidth: line, borderColor: ink, borderRadius: 10, padding: 12 }}>
+        <T style={{ color: value ? ink : faint }}>{value || placeholder}</T>
+      </Pressable>
+    );
+  }
   return <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={faint}
     style={{ fontFamily: font, fontSize: size.body, color: ink, borderWidth: line, borderColor: ink, borderRadius: 10, padding: 12 } as any} />;
 }
 
 // Pick a name you've used before, or type a new one. Names are chosen per card and never verified.
-export function NamePicker({ names, value, onChange, prompt, note = 'Only people at this community see it. You can change it any time.' }: { names: string[]; value: string; onChange: (v: string) => void; prompt: string; note?: string }) {
+export function NamePicker({ names, value, onChange, prompt, autofill, note = 'Only people at this community see it. You can change it any time.' }: { names: string[]; value: string; onChange: (v: string) => void; prompt: string; autofill?: string; note?: string }) {
   const [custom, setCustom] = useState(names.length === 0);
   return (
     <View style={{ gap: 8 }}>
@@ -389,7 +399,7 @@ export function NamePicker({ names, value, onChange, prompt, note = 'Only people
           </Pressable>
         </View>
       )}
-      {custom && <Input value={value} onChange={onChange} placeholder="Your name" />}
+      {custom && <Input value={value} onChange={onChange} placeholder="Your name" autofill={autofill} />}
       <T s="small" muted>{note}</T>
     </View>
   );

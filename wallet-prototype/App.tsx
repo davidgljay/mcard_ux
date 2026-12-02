@@ -13,13 +13,13 @@ import J6Leaving from './src/screens/J6Leaving';
 import { L1Login, L2Choose, L3NoCard, L4Back, SiteMock, SiteSignedUp } from './src/screens/LLogin';
 import C1MyCards, { C0Empty, C1Spread } from './src/screens/C1MyCards';
 import C2CardDetail from './src/screens/C2CardDetail';
-import C3InfoHistory, { C3Name } from './src/screens/C3InfoHistory';
+import C3InfoHistory, { C3Name, C3Tenants } from './src/screens/C3InfoHistory';
 import S1Settings from './src/screens/S1Settings';
 import { S2Backup, S2Alert, S2Compromised, S2Recover, S3Devices, S4Bug, S5Notifications } from './src/screens/SSettings';
-import C11OthersCard from './src/screens/C11OthersCard';
+import C11OthersCard, { C11Rosa } from './src/screens/C11OthersCard';
 import Stub from './src/screens/Stub';
 import SMSInvite from './src/screens/SMSInvite';
-import { C2Tenants, G1GiveCard, G2LinkReady, G2QR, G3Sent } from './src/screens/GGive';
+import { C2Tenants, G1GiveCard, G2Card, G2LinkReady, G2QR, G3Sent, G4Update, G5Revoke } from './src/screens/GGive';
 import { TEST, FULL, emit, session } from './src/testmode';
 
 type Go = { go: (id: string) => void };
@@ -58,15 +58,20 @@ const groups: { title: string; screens: Record<string, { name: string; C: React.
     C2: { name: 'Card detail', C: C2CardDetail },
     C2T: { name: 'Card detail: Eastside Tenants Union organizer (can give cards)', C: C2Tenants },
     C3: { name: 'Card info and history', C: C3InfoHistory },
+    C3T: { name: 'Tenants union card: how we know it’s real', C: C3Tenants },
     C3N: { name: 'Your name on this card', C: C3Name },
     C11: { name: 'Someone else’s card', C: C11OthersCard },
+    C11R: { name: 'Rosa’s card (gave Lena the tenants union card)', C: C11Rosa },
     C12: { name: 'Suggest a site', C: C12Suggest },
   } },
   { title: 'Giving a card (organizer)', screens: {
     G1: { name: 'Give a card: which card, who, how', C: G1GiveCard },
+    G2C: { name: 'Send to their card (pick someone you know)', C: G2Card },
     G2: { name: 'Card offer link ready to share', C: G2LinkReady },
     G2Q: { name: 'Card offer QR code', C: G2QR },
     G3: { name: 'Card offer sent', C: G3Sent },
+    G4: { name: 'Update a card you gave', C: G4Update },
+    G5: { name: 'Revoke a card you gave', C: G5Revoke },
   } },
   { title: 'Messages', screens: {
     M1: { name: 'Messages', C: M1Inbox },

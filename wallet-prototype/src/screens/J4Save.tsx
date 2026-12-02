@@ -37,7 +37,7 @@ export function J4NewWallet({ go, slow }: { go: (id: string) => void; slow?: boo
       <PhysicalCard community={c.name} type={c.cardType} holder={name || undefined} granter={`Offered by ${c.granter}`} />
       {phase !== 'working' && (
         <>
-          <NamePicker names={[]} value={name} onChange={setName} prompt="What should people call you?" />
+          <NamePicker names={[]} value={name} onChange={setName} prompt="What should people call you?" autofill="Lena Ortiz" />
           <T>Your phone keeps your wallet yours, using the same lock you already use (Face ID, fingerprint or PIN). No password, no email.</T>
           <T s="small" muted>It’s saved with your phone’s backup, so a new phone can get it back.</T>
           <Pressable onPress={() => go('S2X')}><T s="small" center style={{ textDecorationLine: 'underline' }}>I already have a wallet</T></Pressable>
@@ -63,7 +63,7 @@ export function J4Existing({ go }: { go: (id: string) => void }) {
       <PhysicalCard community={c.name} type={c.cardType} holder={name || undefined} granter={`Offered by ${c.granter}`} />
       {phase !== 'working' && (
         <>
-          <NamePicker names={myNames.map((n) => n.name)} value={name} onChange={setName} prompt={`How do you want to be known at ${c.name}?`} />
+          <NamePicker names={myNames.map((n) => n.name)} value={name} onChange={setName} prompt={`How do you want to be known at ${c.name}?`} autofill="Lena Ortiz" />
         </>
       )}
       {phase === 'working' && <Progress steps={stepsExisting} go={go} />}

@@ -1,6 +1,7 @@
 // Mock content only. No network calls, no real keys.
 export const community = {
   name: 'Maple Street Farm',
+  domain: 'maplestreetfarm.org', // the farm's website confirms its card types (DNS TXT record)
   cardType: 'Member',
   holder: 'Lena Ortiz',
   granter: 'Jo Alvarez',
@@ -16,6 +17,16 @@ export const community = {
     { name: 'Seed swap', note: 'Trade seeds' },
   ],
   links: [{ name: 'Farm group chat', note: 'Opens WhatsApp' }, { name: 'Farm website', note: 'Opens in browser' }],
+};
+
+// Rosa gave Lena her tenants union card.
+export const rosa = {
+  name: 'Rosa Medina',
+  cardType: 'Board chair',
+  since: 'January 2025',
+  givenBy: 'Eastside Tenants Union board',
+  givenByTitle: 'founding board',
+  canDo: 'Can give Organizer and Member cards for Eastside Tenants Union',
 };
 
 export const jo = {
@@ -39,6 +50,7 @@ export const secondCommunity = { community: 'Eastside Tenants Union', type: 'Org
 // Lena's tenants union card. Organizers can give Member cards (part 2 of the user test).
 export const tenants = {
   name: 'Eastside Tenants Union',
+  domain: 'eastsidetenants.org',
   cardType: 'Organizer',
   holder: 'Lena Ortiz',
   granter: 'Rosa Medina',
@@ -49,6 +61,13 @@ export const tenants = {
     { name: 'Marcus Lee', type: 'Member', status: 'Accepted' },
     { name: 'Tam Nguyen', type: 'Member', status: 'Accepted' },
   ],
+  // People whose cards Lena already knows (from communities they share), for "Send to their card".
+  known: [
+    { name: 'Ana Ruiz', via: 'Maple Street Farm · Member' },
+    { name: 'Priya Shah', via: 'Maple Street Farm · Member' },
+    { name: 'Dev Patel', via: 'Bayview Food Co-op · Member' },
+  ],
+  newMember: 'Ana Ruiz',
   offerUrl: 'offers.membershipcard.io/eastside/invite-8kq3m',
   offerEnds: 'Dec 8',
 };
