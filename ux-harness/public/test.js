@@ -1,5 +1,5 @@
 // Participant flow for the wallet user test: welcome → what you're looking at → optional recording →
-// scenario → the prototype (until Done) → five questions → thanks.
+// the prototype, with the part 1 task in a popup (until Done) → five questions → thanks.
 // Click/tap/pointer replay (rrweb) and the optional camera+voice recording upload every ~5 seconds,
 // so a closed tab loses at most a few seconds.
 (() => {
@@ -203,7 +203,6 @@
         await show('recording_denied', { progress: 'Step 2 of 4' });
       }
     }
-    await show('scenario', { progress: 'Step 3 of 4' });
     await runTest();
     stopCamera('done');
     await survey();

@@ -36,7 +36,7 @@ for (const part of parts) {
   const contentNoQ = (key === 'survey' || key === 'open') ? content.filter((l) => !/^\d+\.\s/.test(l)) : content;
   sections[key] = { html: render(contentNoQ), buttons, text: content.join('\n').trim(), questions };
 }
-const needed = ['open', 'welcome', 'wireframes', 'recording', 'recording_denied', 'scenario', 'scenario2', 'task1', 'task_button', 'task_back', 'done_button', 'done_confirm', 'survey', 'thanks', 'invalid', 'rec_on', 'email_thanks'];
+const needed = ['open', 'welcome', 'wireframes', 'recording', 'recording_denied', 'scenario2', 'task1', 'task_button', 'task_back', 'done_button', 'done_confirm', 'survey', 'thanks', 'invalid', 'rec_on', 'email_thanks'];
 const missing = needed.filter((k) => !sections[k]);
 if (missing.length) { console.error('COPY.md is missing sections:', missing.join(', ')); process.exit(1); }
 if (sections.open.questions.length !== 2) { console.error('The open page needs exactly 2 numbered questions (name, then email).'); process.exit(1); }

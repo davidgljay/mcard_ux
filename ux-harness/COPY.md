@@ -63,22 +63,6 @@ Your browser didn't allow the camera, so we'll continue without it. That's fine.
 
 → Continue
 
-## The scenario · `scenario`
-
-# Your scenario
-
-Imagine you volunteer at **Maple Street Farm**, a community farm in your neighborhood. In this test, your name is **Lena**.
-
-Today at the farm, Jo, the volunteer lead, mentioned they're starting to hand out digital membership cards to help organize volunteer shifts, and asked if you'd like one. You said sure.
-
-A little later, Jo sends you a text.
-
-There are two short parts.
-
-**Part 1:** follow Jo's text and **sign up for a volunteer shift**. We'll tell you about part 2 when you're done.
-
-→ Start
-
 ## Part 2 · `scenario2`
 
 # Part 2: give someone a card
@@ -97,9 +81,11 @@ You can see this task again any time with the **Task** button at the top.
 
 # Part 1: sign up for a volunteer shift
 
-Jo has texted you a link to your new Maple Street Farm membership card.
+Imagine you volunteer at **Maple Street Farm**, a community farm in your neighborhood. In this test, your name is **Lena**.
 
-**Your task:** open Jo's text, accept the card, then use it to **sign up for a volunteer shift**.
+Today at the farm, Jo, the volunteer lead, offered you a digital membership card to help organize volunteer shifts. You said sure, and Jo has just texted you a link to it.
+
+**Your task:** open Jo's text, accept the card, then use it to **sign up for a volunteer shift**. We'll tell you about part 2 when you're done.
 
 You can see this task again any time with the **Task** button at the top. When you're done with everything, press the green **Done** button in the upper right corner.
 
