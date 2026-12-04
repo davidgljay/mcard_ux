@@ -11,6 +11,7 @@ export default function J1InviteReview({ go }: { go: (id: string) => void }) {
     </>}>
       <View style={{ height: 20 }} />
       <T s="big">You’ve been offered a card</T>
+      <T muted>It proves you’re affiliated with {c.name} and can be used to log in to their members-only resources across the internet.</T>
       <PhysicalCard community={c.name} type={c.cardType} granter={`Offered by ${c.granter}, ${c.granterTitle}`} onGranter={() => go('C11')} />
       <Section title="What this card unlocks">
         <AppGrid items={c.sites.map((s) => ({ name: s.name }))} />
