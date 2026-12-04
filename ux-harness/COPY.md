@@ -44,9 +44,9 @@ This is a **wireframe**: a clickable sketch of a site. It's rough on purpose (gr
 
 ## Recording · `recording`
 
-# Can we record you while you try it?
+# Can we record your face and voice while you try it?
 
-This part is optional. It helps a lot to hear what you're thinking. If you allow it, we'll record your **face and voice** with your front camera and microphone during the test. Please think out loud: say what you expect, what you're looking for, and what surprises you.
+This part is optional. It helps a lot to hear what you're thinking. If you allow it, we'll record your **face and voice** with your front camera and microphone during the test. **Please think out loud:** say what you expect, what you're looking for, and what surprises you.
 
 Either way, we record your taps, clicks and pointer movements inside the test so we can see where people get stuck. We don't record anything outside this page.
 
