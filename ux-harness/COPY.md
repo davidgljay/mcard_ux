@@ -79,15 +79,16 @@ You can see this task again any time with the **Task** button at the top.
 
 ## Part 1 · `task1`
 
-# Part 1: sign up for a volunteer shift
+# Part 1: two steps
 
 Imagine you volunteer at **Maple Street Farm**, a community farm in your neighborhood. In this test, your name is **Lena**.
 
 Today at the farm, Jo, the volunteer lead, offered you a digital membership card to help organize volunteer shifts. You said sure, and Jo has just texted you a link to it.
 
-**Your task:** open Jo's text, accept the card, then use it to **sign up for a volunteer shift**. We'll tell you about part 2 when you're done.
+1. **Accept the card** Jo is offering you. Start by opening Jo's text.
+2. **Figure out how to sign up for a volunteer shift** at the farm.
 
-You can see this task again any time with the **Task** button at the top. When you're done with everything, press the green **Done** button in the upper right corner.
+You can see these steps again any time with the **Task** button at the top. Only press the green **Done** button (upper right) once you've finished both parts.
 
 → Start part 1
 
