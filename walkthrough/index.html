@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Cards — walkthrough</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --ink:#2A2620; --muted:#6b655c; --faint:#9a948a; --line:#d9d3c7; --bg:#f4f1ea; --paper:#fffdf8;
+    --verified:#2E6B3A; --warn-bg:#FAEFD3; --warn-ink:#6A4700; --err:#A8401A; --revoked:#665F57;
+    --accent:#1F5F66; --note:#fff4b8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#e7e2d8;display:grid;grid-template-columns:270px 1fr 340px;height:100vh;overflow:hidden}
+  a{color:inherit}
+  /* index */
+  #index{overflow:auto;background:#f9f7f2;border-right:1px solid var(--line);padding:14px 12px 40px}
+  #index h1{font-size:16px;margin:0 0 2px}
+  #index .sub{font-size:12px;color:var(--muted);margin-bottom:10px}
+  #index h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px}
+  #index a{display:flex;gap:6px;align-items:baseline;text-decoration:none;padding:3px 6px;border-radius:4px;font-size:13px}
+  #index a:hover{background:#eee8dc}
+  #index a.on{background:var(--ink);color:#fff}
+  #index a .id{font:11px ui-monospace,Menlo,monospace;color:var(--faint);min-width:34px}
+  #index a.on .id{color:#ccc}
+  .pri{font-size:10px;padding:0 4px;border-radius:3px;border:1px solid var(--line);margin-left:auto;white-space:nowrap}
+  .pri.Hero{background:#2E6B3A;color:#fff;border-color:#2E6B3A}.pri.P0{background:#dfe9dc}.pri.New{background:#fde2c8}.pri.Later{background:#eee}
+  #filter{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px}
+  /* stage */
+  #stage{overflow:auto;display:flex;flex-direction:column;align-items:center;padding:20px 10px}
+  #crumb{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;gap:10px;align-items:center}
+  #crumb button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:5px;padding:2px 8px;cursor:pointer}
+  #phone{width:390px;height:800px;background:var(--paper);border-radius:38px;border:10px solid #1d1b18;position:relative;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.2);flex:none}
+  #screen{position:absolute;inset:0;overflow:auto;padding:0 0 150px}
+  #screen.nopin{padding-bottom:30px}
+  /* notes */
+  #notes{overflow:auto;background:#f9f7f2;border-left:1px solid var(--line);padding:16px 16px 40px;font-size:13.5px}
+  #notes h3{margin:0 0 4px;font-size:16px}
+  #notes .meta{color:var(--muted);font-size:12px;margin-bottom:10px}
+  #notes h4{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+  #notes ul{margin:0;padding-left:18px}#notes li{margin:3px 0}
+  #notes code{font-size:12px;background:#eee8dc;padding:0 3px;border-radius:3px}
+  .uc{display:inline-block;font:11px ui-monospace,Menlo,monospace;background:#eee8dc;border-radius:3px;padding:0 4px;margin:0 3px 3px 0}
+  /* screen parts */
+  .bar{display:flex;align-items:center;gap:8px;padding:14px 16px 8px;position:sticky;top:0;background:var(--paper);z-index:5;border-bottom:1px solid transparent}
+  .bar .t{font-weight:700;font-size:17px;flex:1}
+  .bar .ic{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;cursor:pointer;position:relative;font-size:15px;background:#fff}
+  .badge{position:absolute;top:-4px;right:-4px;background:var(--err);color:#fff;font-size:10px;border-radius:9px;padding:0 5px}
+  .back{cursor:pointer;font-size:15px;color:var(--accent);text-decoration:underline}
+  .pad{padding:4px 18px}
+  h2.s{font-size:22px;line-height:1.15;margin:10px 0 6px}
+  h3.s{font-size:15px;margin:18px 0 6px}
+  .small{font-size:13px;color:var(--muted)}
+  .lead{font-size:16px}
+  p{margin:6px 0}
+  .link{color:var(--accent);text-decoration:underline;cursor:pointer}
+  .pin{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 22px;background:linear-gradient(transparent,var(--paper) 18%);display:flex;flex-direction:column;gap:8px;z-index:6}
+  .btn{display:block;width:100%;text-align:center;padding:13px 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.danger{background:var(--err);border-color:var(--err)}
+  .btn.sm{display:inline-block;width:auto;padding:7px 12px;font-size:13px;border-radius:8px}
+  .row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .row:last-child{border-bottom:0}
+  .row .grow{flex:1;min-width:0}
+  .row .chev{color:var(--faint)}
+  .panel{border:1px solid var(--line);border-radius:6px;padding:2px 12px;background:#fff;margin:8px 0}
+  .warn{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:14px}
+  .ok{background:#e4efe0;color:var(--verified);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:14px}
+  .wf{background:var(--note);border:1.5px dashed #c9a800;border-radius:6px;padding:8px 10px;margin:10px 0;font-size:12.5px;color:#5a4a00}
+  .wf b{color:#3d3200}
+  .later{background:#f2f0ec;border:1.5px dashed #b9b2a6;border-radius:6px;padding:8px 10px;margin:8px 0;font-size:13px;color:var(--muted)}
+  .later b{color:var(--ink)}
+  .verified{color:var(--verified);font-weight:600;font-size:13px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--err);display:inline-block}
+  .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line);flex:none}
+  .chip{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:12px;padding:2px 9px;margin:2px 4px 2px 0;background:#fff;cursor:pointer}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  input[type=text],input[type=number],input[type=date],textarea,select{width:100%;font:inherit;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff}
+  textarea{min-height:70px}
+  label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+  label.opt{display:flex;gap:8px;align-items:flex-start;padding:8px 0;font-size:14.5px;cursor:pointer}
+  label.opt input{margin-top:4px}
+  .seg{display:flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;margin:6px 0}
+  .seg span{flex:1;text-align:center;padding:7px 4px;font-size:13px;cursor:pointer}
+  .seg span.on{background:var(--ink);color:#fff}
+  .steps{display:flex;gap:3px;margin:4px 0 2px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.on{background:var(--ink)}
+  /* card face */
+  .card{position:relative;aspect-ratio:1.586;border-radius:13px;padding:14px;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);margin:10px 0;overflow:hidden;cursor:pointer}
+  .card .logo{width:34px;height:34px;border-radius:50%;background:#fff;color:#2A2620;display:grid;place-items:center;font-weight:800;font-size:11px}
+  .card .cn{font-weight:800;font-size:17px;margin-top:8px;line-height:1.1}
+  .card .ct{font-size:13px;opacity:.92}
+  .card .chip2{position:absolute;right:12px;top:12px;font-size:11px;background:rgba(255,255,255,.92);color:var(--verified);border-radius:10px;padding:2px 8px;font-weight:700}
+  .card .fine{position:absolute;left:14px;right:14px;bottom:10px;font-size:11px;opacity:.9;display:flex;justify-content:space-between;gap:6px}
+  .card .fine u{cursor:pointer}
+  .card.dim{filter:grayscale(1);opacity:.6}
+  .card.img{background-size:cover;background-position:center}
+  .stack .card{margin:calc(-63% + 58px) 0 0;transition:transform .15s}
+  .stack .card:first-child{margin-top:8px}
+  .stack .card .cn{position:absolute;left:58px;top:12px;margin:0;font-size:15px;right:90px}.stack .card .ct{position:absolute;left:58px;top:31px;font-size:12px}
+  .stack .card:hover{transform:translateY(-6px)}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;margin:8px 0}
+  .tile{text-align:center;font-size:11.5px;cursor:pointer}
+  .tile .sq{width:56px;height:56px;border-radius:14px;margin:0 auto 4px;display:grid;place-items:center;font-size:22px;background:#fff;border:1px solid var(--line)}
+  .tile.add .sq{border:2px dashed var(--faint);border-radius:50%;background:transparent;color:var(--faint)}
+  /* overlays */
+  #overlay{position:absolute;inset:0;background:rgba(0,0,0,.42);display:none;z-index:50;align-items:flex-end}
+  #overlay.on{display:flex}
+  .sheet{background:#f2f2f7;width:100%;border-radius:14px 14px 0 0;padding:20px 18px 28px;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;text-align:center}
+  .sheet .face{font-size:40px;margin:6px 0}
+  .sheet .q{font-weight:600;font-size:17px;margin:6px 0 14px}
+  .sheet button{display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:0;font:inherit;font-size:16px;cursor:pointer}
+  .sheet .go{background:#0a84ff;color:#fff}.sheet .alt{background:transparent;color:#0a84ff}
+  .modal{background:var(--paper);margin:auto 14px;border-radius:14px;padding:16px;width:100%;align-self:center}
+  .browserbar{background:#dedad2;padding:8px 10px 0;display:flex;gap:4px;font-size:12px}
+  .browserbar span{background:#cfcac0;padding:6px 10px;border-radius:7px 7px 0 0;cursor:pointer}
+  .browserbar span.on{background:#fff}
+  .site{background:#fff;min-height:100%;padding:20px}
+  .msg{display:flex;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .bubble{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin:6px 0;max-width:86%;font-size:14.5px}
+  .bubble.me{margin-left:auto;background:#e9efe6}
+  .bubble .who{font-size:12px;color:var(--muted)}
+  .acts{display:flex;gap:10px;font-size:12px;color:var(--accent);margin-top:3px;flex-wrap:wrap}
+  .acts span{cursor:pointer;text-decoration:underline}
+  .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0}
+  .sw{aspect-ratio:1;border-radius:8px;cursor:pointer;border:3px solid transparent}
+  .sw.on{border-color:var(--ink);outline:2px solid #fff;outline-offset:-5px}
+  .drag{color:var(--faint);cursor:grab;padding:0 4px}
+  .qr{width:220px;height:220px;margin:16px auto;background:
+     repeating-linear-gradient(90deg,#000 0 10px,#fff 10px 20px),repeating-linear-gradient(0deg,#000 0 10px,#fff 10px 20px);background-blend-mode:difference;border:12px solid #fff;outline:1px solid var(--line)}
+  hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+  .tag{font-size:11px;border-radius:4px;padding:1px 6px;background:#eee8dc;color:var(--muted);white-space:nowrap}
+  .tag.now{background:#dfe9dc;color:var(--verified)}.tag.new{background:#e3e8f3;color:#1E4E8C}
+  .grey{color:var(--revoked)}
+  .strike{opacity:.55}
+  .card .head{position:absolute;right:14px;top:42px;width:40px;height:40px;border-radius:50%;background:#cfc8bb;border:2px solid #fff;display:grid;place-items:center;font-size:20px;color:#7a7266}
+  .stack .card .head{top:10px;right:92px;width:34px;height:34px;font-size:16px}
+  .pic{width:56px;height:56px;border-radius:50%;background:#cfc8bb;display:grid;place-items:center;font-size:26px;color:#7a7266;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;flex:none}
+  .pic.add{background:transparent;border:2px dashed var(--faint);box-shadow:none;font-size:20px}
+  ul.say{margin:6px 0;padding-left:20px}ul.say li{margin:4px 0}
+  dl.kv{display:grid;grid-template-columns:8.5em 1fr auto;gap:2px 10px;margin:8px 0;font-size:14px;align-items:baseline;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+  dl.kv dt{color:var(--muted);font-size:13px}dl.kv dd{margin:0}
+  .cgroup{border-radius:13px;overflow:hidden;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  .cgroup .ch{display:flex;gap:10px;align-items:center;padding:10px 12px;color:#fff}
+  .cgroup .ch .logo{width:30px;height:30px;border-radius:50%;background:#fff;color:#2A2620;display:grid;place-items:center;font-weight:800;font-size:10px;flex:none}
+  .cgroup .cb{padding:2px 12px 6px}
+  .cgroup .cb .row{background:rgba(255,255,255,.86);margin:6px 0;border-radius:8px;padding:7px 10px;border:0}
+  .cgroup .more{display:block;text-align:center;font-size:13px;color:#fff;text-decoration:underline;padding:4px 0 6px;cursor:pointer}
+  .pic.sm{width:32px;height:32px;font-size:13px;font-weight:700;color:#4a443b;border-width:1px}
+  .acts .ico{text-decoration:none;font-size:15px;color:var(--muted)}
+  .sendic{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;border:0;font-size:18px;cursor:pointer;flex:none}
+  #menubtn,#scrim{display:none}
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto}
+    #index{position:fixed;top:0;bottom:0;left:0;width:84%;max-width:320px;z-index:100;transform:translateX(-102%);transition:transform .2s;box-shadow:2px 0 18px rgba(0,0,0,.25)}
+    body.menu #index{transform:none}
+    #scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:99}
+    body.menu #scrim{display:block}
+    #menubtn{display:inline-block}
+    .mapentry,#mapbtn{display:none !important}
+    #stage{padding:6px 0 0}
+    #crumb{width:100%;padding:0 8px;flex-wrap:wrap}
+    #phone{width:100vw;height:calc(100dvh - 44px);border:0;border-radius:0;box-shadow:none}
+    #notes{border-left:0;border-top:1px solid var(--line)}
+  }
+</style>
+</head>
+<body>
+<nav id="index">
+  <h1>My Cards — wireframes</h1>
+  <div class="sub">Walkthrough · lo-fi wireframes, not the visual design · updated 2026-12-10</div>
+  <input id="filter" placeholder="Filter screens or UC IDs…">
+  <div id="toc"></div>
+</nav>
+<main id="stage">
+  <div id="crumb"><button id="menubtn" onclick="document.body.classList.toggle('menu')">☰ Screens</button><button onclick="back()">← Back</button><span id="crumbt"></span><button onclick="go('C1')">My Cards</button><button id="mapbtn" onclick="go('MAP')">Map</button></div>
+  <div id="phone"><div id="screen"></div><div id="overlay"></div></div>
+</main>
+<aside id="notes"></aside>
+<div id="scrim" onclick="document.body.classList.remove('menu')"></div>
+
+<script>
+/* ---------------- Demo data ---------------- */
+const CARDS = {
+  tool:  {id:'tool', community:'Oakland Tool Library', type:'Member', name:'Lena Ortiz', bg:'#1F5F66', ink:'#fff', logo:'OTL',
+          since:'Dec 2026', by:'Jo Alvarez, Librarian', rung:'Member', photo:true,
+          services:[{n:'Borrow tools',i:'🔧',k:'login',host:'borrow.oaklandtools.org'},{n:'Workshops',i:'📅',k:'login',host:'events.oaklandtools.org'},{n:'Repair café',i:'☕',k:'link',host:'forms.gle/…'},{n:'Members room',i:'💬',k:'room'}]},
+  farm:  {id:'farm', community:'Maple Street Farm', type:'Volunteer lead', name:'Lena Ortiz', bg:'#4F5D23', ink:'#fff', logo:'MSF',
+          since:'Apr 2025', by:'Sam Rivera, Farm coordinator', rung:'Inviter + steward', photo:true, title:'Volunteer lead',
+          services:[{n:'Volunteer shifts',i:'🌱',k:'login',host:'shifts.maplestreetfarm.org'},{n:'Food share',i:'🥕',k:'login',host:'food.maplestreetfarm.org'},{n:'WhatsApp group',i:'💬',k:'link',host:'chat.whatsapp.com/…'}]},
+  etu:   {id:'etu', community:'Eastside Tenants Union', type:'Organizer', name:'Lena O.', bg:'#9A3412', ink:'#fff', logo:'ETU',
+          since:'Jan 2024', by:'Marisol Chen, Organizer', rung:'Card-type manager', title:'Organizer',
+          services:[{n:'Union forum',i:'🗣',k:'login',host:'forum.eastsidetenants.org'},{n:'Rep handbook',i:'📘',k:'link',host:'docs.google.com/…'},{n:'Dues',i:'💵',k:'login',host:'dues.eastsidetenants.org'}]},
+  early: {id:'early', community:'Membership Card', type:'Early Adopter', name:'Lena Ortiz', bg:'#E6D3A8', ink:'#1E1A12', logo:'MC',
+          since:'Nov 2026', by:'Relationality Lab', rung:'Member', fine:'First 500', services:[]},
+};
+const PEOPLE = [
+  {n:'Ana Torres',c:'farm',t:'Member',via:'Spring link',st:'Active',d:'Apr 2026'},
+  {n:'Ben Okoro',c:'farm',t:'Member',via:'Spring link',st:'Active',d:'Apr 2026'},
+  {n:'Carla Mendes',c:'farm',t:'Member',via:'Offer',st:'Active',d:'May 2026'},
+  {n:'Dmitri Lowe',c:'farm',t:'Member',via:'Summer link',st:'Revoked · ended in good standing',d:'Jun 2026'},
+  {n:'Eli Park',c:'farm',t:'Member',via:'Summer link',st:'Active',d:'Jul 2026'},
+  {n:'Fatima Noor',c:'farm',t:'Member',via:'Offer',st:'Waiting to accept',d:'Dec 2026'},
+];
+let draft = {
+  name:'Building rep', desc:'Speaks for their building at union meetings.', base:'blank',
+  fields:[
+    {n:'Building',k:'Text',req:true,who:'Organizers'},
+    {n:'Chapter',k:'Choice: North, South, Downtown',req:true,who:'Organizers',locked:true},
+    {n:'Term ends',k:'Date',req:false,who:'Organizers'},
+  ],
+  services:[{n:'Union forum',i:'🗣',k:'login'},{n:'Rep handbook',i:'📘',k:'link'},{n:'Building reps room',i:'💬',k:'room'}],
+  face:'color', color:'#9A3412', ink:'#fff', logo:'ETU',
+  giveTypes:{self:false,Organizer:true,Member:false}, links:true, offers:true,
+  asks:[{n:'Name',k:'Name',on:true},{n:'Profile picture',k:'Picture',on:true},{n:'Email',k:'Email',on:false},{n:'Phone',k:'Phone',on:false}],
+  recv:'Only people who hold an ETU Member card',
+  quiet:{me:true,holder:true,giver:true,Organizer:true}, loud:{me:true,Organizer:true},
+  notes:{me:true,Organizer:true,'Building rep':true},
+  expiry:'12', nameShown:true, managers:['Lena O. (you)','Marisol Chen'],
+};
+const COLORS=[['Forest','#2F5233','#fff'],['Teal','#1F5F66','#fff'],['Lake','#1E4E8C','#fff'],['Indigo','#3B3F8F','#fff'],['Plum','#6B2D5C','#fff'],['Berry','#8C2B45','#fff'],['Brick','#9A3412','#fff'],['Olive','#4F5D23','#fff'],['Slate','#3E4A56','#fff'],['Charcoal','#2B2B2B','#fff'],['Ochre','#D9A033','#1E1A12'],['Sand','#E6D3A8','#1E1A12']];
+
+/* ---------------- Helpers ---------------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function A(label,to,cls='link'){return `<span class="${cls}" data-go="${to}">${label}</span>`}
+function B(label,to,cls=''){return `<button class="btn ${cls}" data-go="${to}">${label}</button>`}
+function PK(label,q,next,cls=''){return `<button class="btn ${cls}" data-pk="${esc(q)}" data-next="${next}">${label}</button>`}
+function pin(...btns){return `<div class="pin">${btns.join('')}</div>`}
+function bar(title,{back=true,icons=false,right=''}={}){
+  return `<div class="bar">${back?'<span class="back" data-back>‹ Back</span>':''}<span class="t">${title}</span>${right}${icons?`<span class="ic" data-go="M1" title="Messages">✉<span class="badge">2</span></span><span class="ic" data-go="S1" title="Settings">⚙</span>`:''}</div>`}
+function wf(t){return `<div class="wf"><b>Wireframe note:</b> ${t}</div>`}
+function later(t){return `<div class="later"><b>Coming later:</b> ${t}</div>`}
+function face(c,{fine='short',verified=true,dim=false,to=null,holder=true}={}){
+  const name = holder ? ` · ${c.name}` : '';
+  const f = fine==='none'?'':fine==='full'
+    ? `<div class="fine" style="flex-direction:column;gap:0"><span>Holder since ${c.since} · Invited by ${c.by}</span><span>${c.fine||''}</span></div>`
+    : `<div class="fine"><span>${c.fine?c.fine+' · ':''}Since ${c.since} <u>more</u></span><u data-go="C3:${c.id}">Info &amp; history</u></div>`;
+  const bg = c.img ? `background-image:linear-gradient(rgba(0,0,0,.35),transparent 50%),url(${c.img})` : `background:${c.bg}`;
+  return `<div class="card ${dim?'dim':''} ${c.img?'img':''}" style="${bg};color:${c.ink}" ${to?`data-go="${to}"`:''}>
+    <div class="logo">${c.logo}</div><div class="cn">${c.community}</div><div class="ct">${c.type}${name}</div>
+    ${verified?'<span class="chip2">✓ Verified</span>':''}${c.photo&&holder?'<span class="head" title="Headshot (if added)">👤</span>':''}${f}</div>`}
+function tiles(svcs,{add=true,cid=''}={}){
+  if(!svcs.length) return `<div class="panel" style="padding:12px"><b>Nothing to open yet.</b><p class="small">When ${'the card granter'} adds sites or links, they'll show up here.</p></div>${add?A('+ Suggest something else','C12:'+cid):''}`;
+  return `<div class="tiles">${svcs.map(s=>`<div class="tile" data-go="${s.k==='login'?'L1:'+cid+':'+encodeURIComponent(s.n):s.k==='room'?'R2:'+cid:'J6:'+cid+':'+encodeURIComponent(s.n)}"><div class="sq">${s.i}</div>${s.n}</div>`).join('')}${add?`<div class="tile add" data-go="C12:${cid}"><div class="sq">+</div>Suggest something else</div>`:''}</div>`}
+function row(main,sub,to,left=''){return `<div class="row" ${to?`data-go="${to}"`:''}>${left}<div class="grow"><div>${main}</div>${sub?`<div class="small">${sub}</div>`:''}</div>${to?'<span class="chev">›</span>':''}</div>`}
+function ctSteps(n){return `<div class="small">Step ${n} of 7 · ${draft.name||'New card type'}</div><div class="steps">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`}
+function draftCard(){return {community:'Eastside Tenants Union',type:draft.name||'New card type',name:'Their name',bg:draft.face==='stock'?'#E9E4D8':draft.color,ink:draft.face==='stock'?'#2A2620':draft.ink,logo:draft.logo,since:'—',by:'you',id:'draft',img:draft.face==='image'?'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="#b5a27a"/><rect y="55" width="160" height="45" fill="#736444"/><rect x="20" y="25" width="30" height="40" fill="#d8c9a3"/><rect x="60" y="15" width="40" height="50" fill="#cdbb91"/><rect x="110" y="30" width="30" height="35" fill="#e2d4b0"/></svg>'):null}}
+function hs(n,photo){const i=n.split(' ').map(w=>w[0]).join('');return `<span class="pic sm">${photo?'👤':i}</span>`}
+function checks(obj,key,labels){return labels.map(l=>`<label class="opt"><input type="checkbox" data-obj="${key}" data-k="${l}" ${obj[l]?'checked':''}> <span>${l}</span></label>`).join('')}
+
+/* ---------------- Screens ---------------- */
+const S = {};
+function def(id,meta,fn){S[id]={id,...meta,fn}}
+
+/* ===== JOIN FLOW ===== */
+def('J1',{area:'Join flow',title:'Invite review',pri:'Hero',uc:['UC01','UC05','UC06'],
+ notes:['Opened from an invite link (or from an offer in Messages, variant ?from=msg).','“Offered by” opens the granter’s card (C11). Names never carry the Verified mark.','Decline: “Jo won’t be told” (decided 2026-11-28).','Main buttons pinned (round 3).'],
+ links:[['From an offer in Messages','J1:msg'],['Couldn’t verify','J2'],['Link expired','J3'],['Link full','J3F']]},
+ (p)=>`${bar(p[0]==='msg'?'Offer from Jo Alvarez':'You’ve been offered a card',{back:p[0]==='msg'})}<div class="pad">
+  ${face({...CARDS.tool,photo:false,name:'You'},{fine:'none'})}
+  <div class="verified">✓ Verified</div><p>Offered by ${A('Jo Alvarez, Librarian','C11:jo')} · Oakland Tool Library</p>
+  <h3 class="s">With this card you can access…</h3>${tiles(CARDS.tool.services,{add:false,cid:'tool'})}
+  <p class="small">${p[0]==='msg'?'Sent to your Maple Street Farm card. Only you can accept it.':'12 of 40 spots left · Link ends Dec 31'}<br>No phone number or email needed.</p></div>
+  ${pin(B('Accept card',p[0]==='msg'?'J4E':'J4'),`<button class="btn ghost" data-modal="decline">Decline</button>`)}`);
+def('J2',{area:'Join flow',title:'Couldn’t verify this invite',pri:'P0',uc:['UC02'],notes:['Unverified offers are never rendered: no card face, no granter name.','Rare; no user test needed yet (round 1).']},
+ ()=>`${bar('')}<div class="pad"><h2 class="s">We couldn’t verify this invite</h2><p class="lead">We can’t confirm who sent it, so we won’t show it.</p><p>Ask the person who shared it for a new link, ideally in person or by a message you trust.</p></div>${pin(B('Go to my cards','C1','ghost'))}`);
+def('J3',{area:'Join flow',title:'Link expired',pri:'P1',uc:['UC07']},
+ ()=>`${bar('')}<div class="pad"><h2 class="s">This invite link has ended</h2><p>It stopped working on Nov 30.</p><p>Ask the card granter for a new link.</p></div>${pin(B('Go to my cards','C1','ghost'))}`);
+def('J3F',{area:'Join flow',title:'Link full',pri:'P1',uc:['UC07']},
+ ()=>`${bar('')}<div class="pad"><h2 class="s">This invite link is full</h2><p>All 40 spots have been taken.</p><p>Ask the card granter for a new link.</p></div>${pin(B('Go to my cards','C1','ghost'))}`);
+def('J4',{area:'Join flow',title:'Save to your phone (first card)',pri:'Hero',uc:['UC03'],
+ notes:['Name and picture typed here appear on the card as you go (SG-5 option B: self-chosen, per card, never on chain).','The picture is optional; saved pictures become choices for later cards and live in Settings → Names & profiles.','No recovery-alert contact asked during join (D14).','“I already have membership cards stored in a different app” → S2X.']},
+ ()=>`${bar('Save your card')}<div class="pad">${face({...CARDS.tool,photo:false,name:'<span data-show="nm">Lena</span>'},{fine:'none'})}
+  <label class="f">What should people call you?</label><input type="text" value="Lena" data-live="nm">
+  <label class="f">Add a picture? (optional)</label><div style="display:flex;gap:10px;align-items:center"><div class="pic add">+</div><span class="small">Shows on this card for people it talks to.</span></div>
+  <p class="small">Only people this card talks to see your name and picture. You can change them later.</p>
+  <p>${A('I already have membership cards stored in a different app','S2X')}</p></div>${pin(PK('Save to my phone','Save a passkey for “My Cards”?','J4P'))}`);
+def('J4E',{area:'Join flow',title:'Add to my cards (existing)',pri:'P0',uc:['UC04'],notes:['Every name used before is offered, plus “Use a new name”. One extra tap vs. first card.']},
+ ()=>`${bar('Add this card')}<div class="pad">${face({...CARDS.tool},{fine:'none'})}<label class="f">How do you want to be known at Oakland Tool Library?</label>
+  <label class="opt"><input type="radio" name="n" checked> Lena Ortiz <span class="small">· Maple Street Farm</span></label>
+  <label class="opt"><input type="radio" name="n"> Lena O. <span class="small">· Eastside Tenants Union</span></label>
+  <label class="opt"><input type="radio" name="n"> Use a new name</label>
+  <label class="f">Picture for this card</label><div style="display:flex;gap:10px;align-items:center"><div class="pic" style="box-shadow:0 0 0 3px var(--ink)">👤</div><div class="pic">🙂</div><div class="pic add">+</div><span class="small">or none</span></div></div>${pin(PK('Add to my cards','Sign in with your passkey?','J4P'))}`);
+def('J4P',{area:'Join flow',title:'Creating your card (progress)',pri:'Hero',uc:['UC03'],links:[['Slow connection','J4S']]},
+ ()=>`${bar('',{back:false})}<div class="pad" style="padding-top:40px"><h2 class="s">Creating your card</h2>
+  <p>✓ Setting up your cards</p><p>✓ Creating your card</p><p>✓ Checking with Oakland Tool Library</p><p><b>✓ Done</b></p></div>${pin(B('See what it unlocks','J5'))}`);
+def('J4S',{area:'Join flow',title:'Slow connection',pri:'Hero',uc:['UC03']},
+ ()=>`${bar('',{back:false})}<div class="pad" style="padding-top:40px"><h2 class="s">Creating your card</h2><p>✓ Setting up your cards</p><p>✓ Creating your card</p><p>… Checking with Oakland Tool Library</p>
+  <div class="warn">This is taking longer than usual. You can close this; we’ll finish in the background and let you know.</div></div>${pin(B('Go to my cards','C1:new','ghost'))}`);
+def('J5',{area:'Join flow',title:'You’re in (what it unlocks)',pri:'Hero',uc:['UC11','UC24'],links:[['Card lists no sites','J5E']],
+ notes:['Continue goes straight to My Cards (D13); the notification ask moved to card detail (J5N kept below for reference).','+ Add a resource tile opens C12.']},
+ ()=>`${bar('You’re in',{back:false})}<div class="pad">${face(CARDS.tool,{fine:'none'})}<h3 class="s">With this card you can access…</h3>${tiles(CARDS.tool.services,{cid:'tool'})}</div>${pin(B('Continue','C1:new'))}`);
+def('J5E',{area:'Join flow',title:'You’re in (no sites yet)',pri:'Hero',uc:['UC11']},
+ ()=>`${bar('You’re in',{back:false})}<div class="pad">${face(CARDS.early,{fine:'none'})}<h3 class="s">With this card you can access…</h3>${tiles([],{cid:'early'})}</div>${pin(B('Continue','C1'))}`);
+def('J5N',{area:'Join flow',title:'Hear from [community]? (moved)',pri:'P1',uc:['UC09'],notes:['Superseded by D13: shown on card detail or the first time something arrives. Kept for review only.']},
+ ()=>`${bar('')}<div class="pad"><h2 class="s">Hear from Oakland Tool Library?</h2><p>Get a notification when they send an announcement or a message.</p></div>${pin(B('Turn on notifications','C2:tool'),B('Not now','C2:tool','ghost'))}`);
+def('J6',{area:'Join flow',title:'Leaving for [site]',pri:'P0',uc:['UC08'],notes:['Plain links (SG-1) and invite redirects show the full address and why.','Known-phishing warning (spec §4) not drawn.']},
+ (p)=>{const c=CARDS[p[0]]||CARDS.tool;const s=c.services.find(x=>x.n===decodeURIComponent(p[1]||''))||c.services[0]||{n:'their site',host:'example.org'};
+ return `${bar('')}<div class="pad"><h2 class="s">Opening ${s.n}</h2><p class="small">Full address</p><p style="font-family:ui-monospace;word-break:break-all">https://${s.host}</p>
+ <p>${c.community} added this link to your card. It opens in a new tab; your card isn’t shared.</p></div>${pin(B('Open','SITE:'+encodeURIComponent(s.n)),B('Cancel','C2:'+c.id,'ghost'))}`});
+
+/* ===== LOGIN ===== */
+def('L1',{area:'Card login flow',title:'Log in with your card',pri:'Hero',uc:['UC17','UC18','UC20'],links:[['More than one card qualifies','L2'],['No matching card','L3'],['Invalid request notice','LX']],
+ notes:['Organization is the headline; the web address is small beneath it.','“They’ll see” lists exactly what’s shared. Name only if the site asks, with “Choose another”.','Second phone prompt stays (round 1).']},
+ (p)=>{const c=CARDS[p[0]]||CARDS.farm;const s=decodeURIComponent(p[1]||c.services[0].n);
+ return `${bar('Log in with your card')}<div class="pad"><h2 class="s">${s}</h2><div class="verified">✓ Verified · Run by ${c.community}</div><p class="small">${(c.services.find(x=>x.n===s)||c.services[0]).host}</p>
+ <h3 class="s">They’ll see</h3><ul class="say"><li>That you hold a ${c.community} ${c.type} card</li><li>Your name: ${c.name} · <span class="link" data-modal="names">Choose another</span> <span class="small">(only this site sees it)</span></li></ul>
+ <h3 class="s">Using</h3>${face(c,{fine:'none'})}<p>${A('Use a different card','L2')}</p></div>${pin(PK('Log in','Sign in with your passkey?','L4:'+encodeURIComponent(s)),B('Cancel','C2:'+c.id,'ghost'))}`});
+def('L2',{area:'Card login flow',title:'Choose a card',pri:'P0',uc:['UC21']},
+ ()=>`${bar('Choose a card')}<div class="pad"><p>Two of your cards work for <b>Union forum</b>. Pick the one to show.</p>
+  <div class="panel">${row('<b>Eastside Tenants Union · Organizer</b>','Shares: Organizer card, your name','L1:etu:Union%20forum')}${row('<b>Eastside Tenants Union · Member</b>','Shares: Member card only','L1:etu:Union%20forum')}</div>
+  <label class="opt"><input type="checkbox"> Always use this card for Union forum</label></div>`);
+def('L3',{area:'Card login flow',title:'You don’t have the card required',pri:'P0',uc:['UC22'],notes:['Shows the requirement, not the request details (decided 2026-11-28).']},
+ ()=>`${bar('')}<div class="pad"><h2 class="s">You don’t have the card required</h2><p>This site asks for a card none of yours can show.</p><p>Ask a card granter there for one.</p></div>${pin(B('Go to my cards','C1','ghost'))}`);
+def('LX',{area:'Card login flow',title:'Request couldn’t be used',pri:'P0',uc:['UC20'],notes:['D15: invalid or blocked requests show a short notice with no site name or details.']},
+ ()=>`${bar('')}<div class="pad"><h2 class="s">This login request couldn’t be used</h2><p>Nothing was shared.</p></div>${pin(B('Go to my cards','C1','ghost'))}`);
+def('L4',{area:'Card login flow',title:'Logged in, opening site',pri:'Hero',uc:['UC17']},
+ (p)=>`${bar('',{back:false})}<div class="pad" style="padding-top:60px"><h2 class="s">You’re logged in to ${decodeURIComponent(p[0]||'Volunteer shifts')}</h2><p>Opening it in a new tab…</p></div>${pin(B('Show the new tab','SITE:'+(p[0]||'Volunteer%20shifts')),B('Back to my cards','C1','ghost'))}`);
+def('SITE',{area:'Card login flow',title:'Stand-in site (not part of the app)',pri:'Hero',uc:[]},
+ (p)=>`<div class="browserbar"><span data-go="C1">My Cards</span><span class="on">${decodeURIComponent(p[0]||'Volunteer shifts')}</span></div><div class="site"><p class="small">Stand-in page · not part of the app</p><h2 class="s">${decodeURIComponent(p[0]||'Volunteer shifts')}</h2><p>Welcome back, Lena.</p><p class="small">Tap the “My Cards” tab to keep exploring.</p></div>`);
+
+/* ===== MY CARDS ===== */
+def('C0',{area:'My Cards',title:'No cards yet',pri:'P1',uc:['UC68','UC60'],notes:['“Try it out” waits on D16 (out of v1 in the wallet-site plan); drawn for review.','Illustration allowed here (visual guide).']},
+ ()=>`${bar('My Cards',{back:false})}<div class="pad" style="padding-top:30px"><div style="height:160px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--faint)">illustration</div>
+  <h2 class="s">Cards from your communities live here</h2><p>When someone sends you an invite link, open it and your card will appear.</p></div>${pin(B('Try it out with a demo card','J1'),B('I already have membership cards stored in a different app','S2X','ghost'))}`);
+def('C1',{area:'My Cards',title:'My Cards (home)',pri:'P0',uc:['UC10'],links:[['Just after first join','C1:new'],['No cards','C0']],
+ notes:['Search, then one stack like a phone wallet; each card’s top strip peeks out (round 2).','Demo wallet holds one card per rung: Member (Tool Library), Inviter + steward (Farm volunteer lead), Card-type manager (Tenants Union organizer), and the Early Adopter card.']},
+ (p)=>{const list=p[0]==='new'?['tool']:['early','etu','farm','tool'];
+ return `${bar('My Cards',{back:false,icons:true})}<div class="pad"><input type="text" placeholder="Search your cards"><div class="stack" style="margin-top:6px">${list.map(k=>face(CARDS[k],{fine:'none',to:'C2:'+k})).join('')}</div></div>`});
+def('C2',{area:'Card detail',title:'Card detail',pri:'Hero',uc:['UC11','UC18','UC19','UC24','UC34','UC40','UC42','UC51','UC49'],
+ links:[['Member card (Tool Library)','C2:tool'],['Inviter + steward (Farm)','C2:farm'],['Card-type manager (Tenants Union)','C2:etu'],['No sites (Early Adopter)','C2:early']],
+ notes:['Tools appear on a card only when that card has them; no greyed-out organizer buttons (Brief 03).','Card-type settings sit above the invite buttons (IA).','Card-type manager card adds “Card types you manage” with “+ New card type” (UC49, now in scope).']},
+ (p)=>{const c=CARDS[p[0]]||CARDS.tool;let x='';
+  if(c.id==='farm'||c.id==='etu'){
+   if(c.id==='etu') x+=`<h3 class="s">Card types you manage</h3><div class="panel">${row('<b>Member</b>','212 cards · you and 1 other manage','CTE:Member')}${row('<b>Organizer</b>','14 cards','CTE:Organizer')}${row('<b>Building rep</b> <span class="tag">draft</span>','Not giving out cards yet','CT9')}${row('<span class="link">+ New card type</span>','',`CT1`)}</div>`;
+   x+=`<h3 class="s">Invite others</h3><p class="small">You can give ${c.id==='farm'?'Member':'Member and Organizer'} cards.</p><div class="panel">
+    ${row('Spring link','34 of 40 used · ends Dec 31','C6:spring')}${row('Fatima Noor (offer)','Waiting to accept','C6:fatima')}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${B('+ New invite link','C5:'+c.id,'sm')}${B('Offer to a cardholder','C7:'+c.id,'ghost sm')}${B('Show a QR code','C7Q:'+c.id,'ghost sm')}</div>
+    <div class="panel" style="margin-top:10px">${row('People this card invited',c.id==='farm'?'23 people':'Everyone with Member or Organizer cards · 226','C8:'+c.id)}${row('Send an announcement','','C9:'+c.id)}</div>`}
+  return `${bar('',{icons:true})}<div class="pad">${face(c)}
+   ${c.id==='tool'?`<div class="warn" style="background:#eef3ec;color:var(--ink)">Hear from Oakland Tool Library? ${A('Turn on notifications','S5')} · ${A('Not now','C2:tool')}</div>`:''}
+   <h3 class="s">With this card you can access…</h3>${tiles(c.services,{cid:c.id})}${x}</div>`});
+def('C3',{area:'Card detail',title:'Card info and history',pri:'P1',uc:['UC12','UC15','UC16'],
+ notes:['Compact key–value block replaces the row panel (review 2026-12-10).','“How we know this card is real” now traces to the Membership Card root, through the verified web address of the community (dns_resolution.md §4.2). This reverses the round-2 choice to end the path at the community.','“Give up this card” = holder-posted code 801.']},
+ (p)=>{const c=CARDS[p[0]]||CARDS.farm;const dom=c.id==='farm'?'maplestreetfarm.org':c.id==='etu'?'eastsidetenants.org':'oaklandtools.org';return `${bar('Info & history')}<div class="pad">${face(c,{fine:'full'})}
+  <dl class="kv"><dt>Your name in this community</dt><dd>${c.name}</dd><dd>${A('Edit','C3N:'+c.id)}</dd>
+  <dt>Card type</dt><dd>${c.type}</dd><dd></dd>
+  <dt>Valid until</dt><dd>Apr 2027</dd><dd>${A('Renew','C3R:'+c.id)}</dd></dl>
+  <h3 class="s">How we know this card is real</h3><div class="small">Checked just now · ${A('Check again',`C3:${c.id}`)}</div>
+  <div class="panel">${row('Your card','Given by '+c.by,'C11:jo')}${row(c.by,c.community,'C11:jo')}${row(c.community+' card types','Set up by Sam Rivera','C11:sam')}${row('✓ '+dom,'Web address confirmed: this site vouches for these card types')}${row('Membership Card Protocol','The root every card is checked against')}</div>
+  <h3 class="s">History</h3><dl class="kv"><dt>Sep 2026</dt><dd>Endorsed by Sam Rivera: “Ran the spring planting day.”</dd><dd></dd><dt>Jun 2026</dt><dd>Title → Volunteer lead (Sam Rivera)</dd><dd></dd><dt>Apr 2025</dt><dd>Card given</dd><dd></dd></dl>
+  <p>${A('Give up this card','C3L:'+c.id)}</p></div>`});
+def('C3N',{area:'Card detail',title:'Your name on this card',pri:'P0',uc:['SG-5']},
+ (p)=>`${bar('Your name here')}<div class="pad"><label class="f">Name on your ${CARDS[p[0]||'farm'].community} card</label><input type="text" value="${CARDS[p[0]||'farm'].name}"><p class="small">Or use a name you’ve used before: <span class="chip">Lena Ortiz</span><span class="chip">Lena O.</span></p><p>People who have your card will see the new name, with “previously Lena Ortiz” for a while.</p>
+  <label class="f">Picture on this card</label><div style="display:flex;gap:10px;align-items:center"><div class="pic" style="box-shadow:0 0 0 3px var(--ink)">👤</div><div class="pic">🙂</div><div class="pic add">+</div>${A('None','C3N:'+(p[0]||'farm'))}</div><p class="small">Saved pictures live in Settings → Names & profiles.</p></div>${pin(B('Save','C3:'+(p[0]||'farm')))}`);
+def('C3L',{area:'Card detail',title:'Give up this card (leave)',pri:'P1',uc:['UC15'],notes:['Quiet revocation by the holder (code 801), recorded as “ended in good standing”.']},
+ (p)=>{const c=CARDS[p[0]]||CARDS.tool;return `${bar('Give up this card')}<div class="pad"><h2 class="s">Leave ${c.community}?</h2><p>Your card will stop working. Anyone who checks it will see you left in good standing.</p><p>Things you signed before today stay valid.</p><label class="f">Message to the card granter (optional)</label><textarea>Moving away. Thank you!</textarea></div>${pin(PK('Give up card','Sign in with your passkey?','C1','danger'),B('Keep my card','C3:'+c.id,'ghost'))}`});
+def('C3R',{area:'Card detail',title:'Renew before it expires',pri:'P1',uc:['UC16'],notes:['Renewal = a valid-until refresh (code 301) by whoever the card type allows; the member asks, the granter confirms.']},
+ (p)=>`${bar('Renew')}<div class="pad"><div class="warn">Your card ends on Apr 30, 2027 (in 28 days).</div><p>Ask Sam Rivera to renew it. They’ll get a message; you’ll be told when it’s done.</p><label class="f">Add a note (optional)</label><textarea></textarea></div>${pin(B('Ask to renew','M2:sam'))}`);
+def('C11',{area:'Card detail',title:'Someone else’s card',pri:'P0',uc:['UC01','UC20','UC43'],notes:['Fine print in full on a dedicated card screen. “Name chosen by them”. Message button under the card.']},
+ (p)=>{const who=p[0]==='sam'?{n:'Sam Rivera',t:'Farm coordinator'}:{n:'Jo Alvarez',t:'Librarian'};const c={...CARDS[p[0]==='sam'?'farm':'tool'],name:who.n,type:who.t};
+ return `${bar(who.n)}<div class="pad">${face(c,{fine:'full'})}<p class="small">Name chosen by them</p>${B('Message','M2:'+(p[0]||'jo'),'ghost')}
+  <h3 class="s">What this card lets them do</h3><p>Give ${c.community} Member cards · Change details on cards they gave</p>
+  <h3 class="s">How we know this card is real</h3><div class="panel">${row(who.n+'’s card','Given by Sam Rivera','C11:sam')}${row(c.community+' card types','Set up by Sam Rivera')}${row('✓ '+(c.id==='farm'?'maplestreetfarm.org':'oaklandtools.org'),'Web address confirmed')}${row('Membership Card Protocol','The root every card is checked against')}</div></div>`});
+def('C12',{area:'Card detail',title:'Suggest something else',pri:'P1',uc:['UC24'],notes:['Suggested resources are tools the community could add (review 2026-12-10). “Voting” here is a resource to suggest, not vote-based granting.','The card type’s manager decides what gets added (lands in C10S).']},
+ (p)=>{const id=p[0]||'tool';const sug=[['🗳','Voting','Make decisions together'],['🗺','Resource map','Who has what, nearby'],['📅','Calendar','Shared events'],['🚗','Rideshare','Offer and find rides'],['🎁','Free stuff directory','Give away and find things']];
+ return `${bar('Suggest something else')}<div class="pad"><p>Suggest something for ${CARDS[id].community}. The people who manage this card decide what gets added.</p>
+  <h3 class="s">Suggested resources</h3><div class="tiles">${sug.map(([i,n])=>`<div class="tile" data-go="C12S:${id}:${encodeURIComponent(n)}"><div class="sq">${i}</div>${n}</div>`).join('')}<div class="tile" data-go="C12:${id}"><div class="sq" style="font-size:14px">…</div>Show more</div></div>
+  <h3 class="s">Or</h3><div class="panel">${row('<b>Share a link</b>','A site, group chat or doc you think members should have','C12S:'+id)}${row('<b>Build one</b>','Use a builder to make a site people log in to with this card','C12S:'+id)}</div></div>`});
+def('C12S',{area:'Card detail',title:'Share a link (suggest)',pri:'P1',uc:['UC24']},
+ (p)=>`${bar(p[1]?'Suggest '+decodeURIComponent(p[1]):'Share a link')}<div class="pad">${p[1]?`<p>Ask ${CARDS[p[0]||'tool'].community} to add <b>${decodeURIComponent(p[1])}</b> for card holders.</p>`:'<label class="f">Link</label><input type="text" value="https://tinyurl.com/bike-repair-guides"><label class="f">Name</label><input type="text" value="Bike repair guides">'}<label class="f">Why it’s useful (optional)</label><textarea>Great videos for the Saturday clinic.</textarea><p class="small">Sent as a message to whoever manages this card type.</p></div>${pin(B('Send suggestion','C2:'+(p[0]||'tool')))}`);
+
+/* ===== INVITER ===== */
+def('C5',{area:'Invite others (inviter)',title:'New invite link',pri:'P0',uc:['UC34','UC35'],notes:['Unlimited links need explicit acknowledgment.','Sharing coaching: group chat vs. single-use (T9).']},
+ (p)=>`${bar('New invite link')}<div class="pad"><label class="f">Card type</label><select data-navsel="CTQ:${p[0]||'farm'}"><option>Member</option>${p[0]==='etu'?'<option>Organizer</option>':''}<option value="__new">+ Create a new card type…</option></select>
+  <label class="f">Who is this link for? (only you see this)</label><input type="text" value="Winter volunteers">
+  <label class="f">How will you share it?</label>
+  <label class="opt"><input type="radio" name="h" checked><span><b>In a group chat or on a flyer</b><br><span class="small">Anyone who sees it can use it. Set a limit.</span></span></label>
+  <label class="opt"><input type="radio" name="h"><span><b>With one person</b><br><span class="small">Single use. Send it privately.</span></span></label>
+  <label class="f">How many people can use it?</label><div class="seg"><span>1</span><span>10</span><span class="on">40</span><span>No limit</span></div>
+  <div class="warn" style="font-size:13px">With no limit, anyone the link reaches can join. <label><input type="checkbox"> I understand</label></div>
+  <label class="f">Ends</label><input type="date" value="2026-12-31"></div>${pin(B('Create link','C5S:'+(p[0]||'farm')))}`);
+def('C5S',{area:'Invite others (inviter)',title:'Share your link',pri:'P0',uc:['UC35']},
+ (p)=>`${bar('Share your link')}<div class="pad"><div class="ok">Link ready · 40 spots · ends Dec 31</div><p style="font-family:ui-monospace;word-break:break-all">https://my.membershipcard.io/i/7Fq…</p>
+  <p class="small">Links are only as private as where you share them. Posting in a big group? Expect it to be forwarded. Watch the count on the link’s page.</p></div>${pin(B('Share…','C6:winter'),B('Show QR code','C7Q:'+(p[0]||'farm'),'ghost'))}`);
+def('C6',{area:'Invite others (inviter)',title:'Invite link detail',pri:'P0',uc:['UC38','UC39'],notes:['Turning a link off depends on SG-2.']},
+ (p)=>p[0]==='fatima'?`${bar('Offer to Fatima Noor')}<div class="pad"><p>Member card · sent Dec 3 · waiting to accept</p>${B('Turn off this offer','C6X','ghost')}</div>`:
+ `${bar(p[0]==='winter'?'Winter volunteers':'Spring link')}<div class="pad"><div class="panel">${row('Used','34 of 40')}${row('Ends','Dec 31')}${row('Card type','Member')}</div>
+  <div class="warn">12 people used it in the last hour. If it’s been forwarded somewhere you didn’t expect, turn it off.</div>
+  <h3 class="s">Who joined</h3><div class="panel">${PEOPLE.slice(0,4).map(x=>row(x.n,x.d,'M5:'+x.n)).join('')}</div></div>${pin(B('Turn off this link','C6X','danger'))}`);
+def('C6X',{area:'Invite others (inviter)',title:'Turn off link (confirm)',pri:'P0',uc:['UC39']},
+ ()=>`${bar('')}<div class="pad"><h2 class="s">Turn off this link?</h2><p>Nobody new can use it. The 34 people who joined keep their cards.</p></div>${pin(PK('Turn off','Sign in with your passkey?','C2:farm','danger'),B('Keep it on','C6','ghost'))}`);
+def('C7',{area:'Invite others (inviter)',title:'Offer to a cardholder',pri:'P1',uc:['UC37','UC36'],notes:['A targeted offer: only that card can accept. For P7 (UC36), checking a license first happens before this step.']},
+ (p)=>`${bar('Offer a card')}<div class="pad"><label class="f">To</label><input type="text" placeholder="Search your contacts" value="Fatima Noor"><p class="small">Fatima · Oakland Tool Library Member</p>
+  <label class="f">Card type</label><select><option>Member</option></select><label class="f">Details on the card</label><input type="text" value="Volunteer area: Greenhouse">
+  <label class="f">Message</label><textarea>Welcome! Great to have you on Saturdays.</textarea></div>${pin(PK('Send offer','Sign in with your passkey?','C6:fatima'))}`);
+def('C7Q',{area:'Invite others (inviter)',title:'Show a QR code (single use)',pri:'P1',uc:['UC35'],notes:['From round 3 “Giving a card”: one holder, an end date.']},
+ ()=>`${bar('Show a QR code')}<div class="pad" style="text-align:center"><p>Have them scan this with their phone camera.</p><div class="qr"></div><p class="small">Works once · ends in 30 minutes</p></div>`);
+def('C8',{area:'Invite others (inviter)',title:'People this card invited',pri:'P0',uc:['UC40','UC41'],links:[['Large group (600)','C8:etu']],
+ notes:['Revoked cards stay, greyed out (T6). Designed for 15 to 600.','A manager sees everyone with the card type, including people stewards invited.']},
+ (p)=>`${bar(p[0]==='etu'?'Everyone with these cards':'People you invited')}<div class="pad"><input type="text" placeholder="Search ${p[0]==='etu'?'226':'23'} people">
+  <div style="margin:8px 0">${['All','Member','Organizer','Waiting','Revoked'].map((x,i)=>`<span class="chip ${i?'':'on'}">${x}</span>`).join('')}<span class="chip">Invited by ▾</span><span class="chip">Link ▾</span></div>
+  <div class="panel">${PEOPLE.map(x=>`<div class="row ${x.st.startsWith('Revoked')?'grey':''}" data-go="M5:${x.n}"><div class="avatar">${x.n.split(' ').map(w=>w[0]).join('')}</div><div class="grow"><div>${x.n}</div><div class="small">${x.t} · ${x.via} · ${x.st}</div></div><span class="chev">›</span></div>`).join('')}
+  ${p[0]==='etu'?row('…and 220 more','Grouped by who invited them'):''}</div></div>${pin(B('Message everyone shown','C9:'+(p[0]||'farm'),'ghost'))}`);
+def('C9',{area:'Invite others (inviter)',title:'New announcement',pri:'P0',uc:['UC42'],notes:['Recipient count always shown.']},
+ (p)=>`${bar('New announcement')}<div class="pad"><label class="f">To</label><span class="chip on">Everyone I invited (22)</span><span class="chip">Member only</span><span class="chip">Joined by Spring link</span>
+  <label class="f">Message</label><textarea style="min-height:140px">Planting day moved to Sunday 9am. Gloves provided!</textarea><p class="small">Sent from your ${CARDS[p[0]||'farm'].community} ${CARDS[p[0]||'farm'].type} card. 22 people will get it.</p></div>${pin(PK('Send to 22 people','Sign in with your passkey?','M1'))}`);
+
+def('CTQ',{area:'Invite others (inviter)',title:'Create a new card type (quick)',pri:'New',uc:['UC49','UC50'],
+ notes:['Reached from “+ Create a new card type…” in the invite link’s card-type menu.','Options: just me, or card types I’ve come across, with this community’s first.','Maps to requester_predicate (offer) and update_policy / revocation_permissions (update, revoke). The full editor (CT1) covers details, look and access.']},
+ (p)=>{const id=p[0]||'farm';const c=CARDS[id];const here=id==='etu'?['Organizer','Member','Building rep']:['Volunteer lead','Member'];const other=['Oakland Tool Library · Member','Eastside Tenants Union · Organizer'].filter(x=>!x.startsWith(c.community));
+ const pick=(nm,def)=>`<label class="opt"><input type="checkbox" ${def==='me'?'checked':''}> <b>Just me</b></label><div class="small" style="margin-top:4px">${c.community}</div>${here.map((h,i)=>`<label class="opt"><input type="checkbox" ${def==='here'&&i===0?'checked':''}> ${h} cards</label>`).join('')}<details><summary class="small link">Card types from other communities</summary>${other.map(o=>`<label class="opt"><input type="checkbox"> ${o}</label>`).join('')}</details>`;
+ return `${bar('New card type')}<div class="pad"><label class="f">Name</label><input type="text" value="Harvest crew"><p class="small">Shows on the card under ${c.community}.</p>
+  <h3 class="s">Who can offer it?</h3>${pick('o','me')}
+  <h3 class="s">Who can update it?</h3>${pick('u','me')}
+  <h3 class="s">Who can revoke it?</h3>${pick('r','me')}
+  <p>${A('More options (details, look, what it unlocks)','CT1')}</p></div>${pin(PK('Create card type','Sign in with your passkey?','C5:'+id))}`});
+
+/* ===== MANAGER ===== */
+def('C10',{area:'Card-type settings (manager)',title:'Card-type settings',pri:'P0',uc:['UC51','UC52','UC50'],
+ notes:['Edits here change the live card type: sites and links show up for every holder right away.','“Edit everything” opens the full card-type editor (CTE).']},
+ (p)=>`${bar('Member · settings')}<div class="pad"><h3 class="s">With this card you can access…</h3><p class="small">Every Member card shows these, in this order.</p>
+  <div class="panel">${CARDS.etu.services.map(s=>row(`<span class="drag">⋮⋮</span> ${s.i} ${s.n}`,s.k==='login'?'Members log in with their card':'Plain link','CT4F')).join('')}${row('<span class="link">+ Add a site or link</span>','','CT4F')}</div>
+  <h3 class="s">Suggestions from members</h3><div class="panel">${row('Bike repair guides','Suggested by Ana Torres · 2 days ago','C10S')}</div>
+  <h3 class="s">Who can give and revoke this card</h3><div class="panel">${row('Organizers can give it','By link or offer','CT6')}${row('Organizers can revoke it','The holder can also give it up','CT7')}</div>
+  <p>${A('Edit everything about this card type','CTE:Member')}</p></div>`);
+def('C10S',{area:'Card-type settings (manager)',title:'Review a suggestion',pri:'P1',uc:['UC52']},
+ ()=>`${bar('Suggestion')}<div class="pad"><p><b>Bike repair guides</b></p><p class="small">https://tinyurl.com/bike-repair-guides · from Ana Torres</p><p>“Great videos for the Saturday clinic.”</p></div>${pin(B('Add to the card','C10'),B('Reply to Ana','M2:ana','ghost'),B('Dismiss','C10','ghost'))}`);
+
+/* ===== CARD-TYPE EDITOR (new) ===== */
+const CTN = ['Policy creation is back in scope (2026-12-06). This editor writes a policy card; no policy words appear on screen.'];
+def('CT0',{area:'Card types (new)',title:'Card types you manage',pri:'New',uc:['UC49','UC55','UC57'],notes:['Laid out like My Cards (review 2026-12-10). Each card shows how many were handed out and how many offers are open.']},
+ ()=>{const ct=[['Building rep','#9A3412','draft · not given out yet','CT9'],['Organizer','#6B2D5C','14 handed out · 1 open offer','CTE:Organizer'],['Member','#9A3412','212 handed out · 3 open offers','CTE:Member']];
+ return `${bar('Card types you manage')}<div class="pad"><div class="stack">${ct.map(([n,bg,meta,to])=>face({community:'Eastside Tenants Union',type:n,name:'',bg,ink:'#fff',logo:'ETU',id:'x'},{fine:'none',verified:false,holder:false,to}).replace('</div><div class="ct">'+n+'</div>','</div><div class="ct">'+n+' · '+meta+'</div>')).join('')}</div></div>${pin(B('+ New card type','CT1'))}`});
+def('CT1',{area:'Card types (new)',title:'New card type: start',pri:'New',uc:['UC49','UC56'],
+ notes:[...CTN,'Rules from above = policy_creation restrictions collected along the holder lineage. They show as locked items in steps 1 and 2.','Templates fill the later steps; everything stays editable.']},
+ ()=>`${bar('New card type')}<div class="pad"><h2 class="s">What kind of card is this?</h2>
+  <div class="warn" style="background:#eef0f5;color:var(--ink)"><b>Rules from Eastside Tenants Union</b> for card types you make with your Organizer card:<ul class="say" style="margin:4px 0 0"><li>Card name includes “Eastside Tenants Union”</li><li>Logo is the ETU logo</li><li>Each card has a <b>Chapter</b> (North, South or Downtown)</li></ul></div>
+  ${[['blank','Start from scratch',''],['member','Member card','Proof someone belongs. Organizers give it; holders can leave.'],['role','Role or title','e.g. Building rep, Volunteer lead. Given to people who already have a Member card.'],['pro','Checked credential','e.g. verified physician. Given one at a time, after a check; ends unless renewed.'],['event','Event or one-time','Ends on a date.']].map(([k,t,d])=>`<label class="opt"><input type="radio" name="base" data-set="base" value="${k}" ${draft.base===k?'checked':''}><span><b>${t}</b>${d?`<br><span class="small">${d}</span>`:''}</span></label>`).join('')}</div>${pin(B('Next','CT2'))}`);
+def('CT2',{area:'Card types (new)',title:'1 · Name and look',pri:'New',uc:['UC49'],notes:['Name, logo and background now come first (review 2026-12-10). Anything inherited and locked by a rule from above shows as fixed; anything inherited but changeable shows as a default.','Name, description and card face have no protocol field yet (SG-7). Uploaded images: 1.586:1, ≥1012×638, no text (SG-6).']},
+ ()=>`${bar('New card type')}<div class="pad">${ctSteps(1)}<h2 class="s">Name it and choose its look</h2>
+  <div id="ctprev">${face({...draftCard(),name:'Their name'},{fine:'none'})}</div>
+  <label class="f">Card type name</label><div style="display:flex;gap:6px;align-items:center"><span class="small" style="white-space:nowrap">Eastside Tenants Union ·</span><input type="text" data-bind="name" value="${esc(draft.name)}"></div><p class="small">“Eastside Tenants Union” is required by the union’s rules.</p>
+  <label class="f">What it means (shown to people who receive it)</label><textarea data-bind="desc">${esc(draft.desc)}</textarea>
+  <label class="f">Logo</label><div style="display:flex;gap:8px;align-items:center"><div class="avatar">${draft.logo}</div><span class="small">ETU logo · set by Eastside Tenants Union’s rules</span></div>
+  <label class="f">Background</label><div class="seg">${[['color','Colour'],['image','Image'],['stock','Plain']].map(([k,l])=>`<span class="${draft.face===k?'on':''}" data-set="face" data-v="${k}">${l}</span>`).join('')}</div>
+  ${draft.face==='color'?`<div class="swatches">${COLORS.map(([n,b,i])=>`<div class="sw ${draft.color===b?'on':''}" title="${n}" style="background:${b}" data-color="${b}" data-ink="${i}"></div>`).join('')}</div><p class="small">Brick is the union’s colour; you can change it.</p>`:''}
+  ${draft.face==='image'?`<div class="ok">✓ No text found in your image. Cropped to card shape.</div><p class="small">Images can’t contain words, so nobody can fake a name or a Verified mark. Wide photos work best (at least 1012 × 638).</p>${A('Try an image with text','CT5T')}`:''}</div>${pin(B('Next','CT3'))}`);
+def('CT3',{area:'Card types (new)',title:'2 · What each card says and asks for',pri:'New',uc:['UC49','UC45'],
+ notes:['The example at the top shows how a card’s details and the holder’s requested info appear (review 2026-12-10).','Details map to field_definitions: kind (type + validation), required, and who can change it (update_policy). Chapter is locked by the rule from above.','“What does each card ask for?” is profile info the recipient supplies, optional, sent as metadata, never on the card (extends SG-5; needs a policy field, SG-7). Built-in kinds carry their own validation.']},
+ ()=>`${bar('New card type')}<div class="pad">${ctSteps(2)}<h2 class="s">What does each card say?</h2>
+  <p class="small">Example:</p>${face({...draftCard(),name:'Ana Torres',photo:draft.asks[1].on,since:'Dec 2026',fine:'412 Elm St · Downtown · term ends Jun 2027'},{fine:'short'})}
+  <p class="small">Details are checked when a card is given. Anyone the card is shown to can read them.</p>
+  <div class="panel">${draft.fields.map((f,i)=>row(`<b>${f.n}</b> ${f.locked?'<span class="tag">required by Eastside Tenants Union</span>':''}`,`${f.k} · ${f.req?'Required':'Optional'} · Changed by: ${f.who}`,'CT3F:'+i)).join('')}${row('<span class="link">+ Add a detail</span>','','CT3F:new')}</div>
+  <label class="opt"><input type="checkbox" checked> <span>Let holders show a community title, e.g. “Building rep” <span class="small">(doesn’t change what the card can do)</span></span></label>
+  <h3 class="s">What does each card ask for?</h3><p class="small">The person receiving the card can fill these in, or skip them. They aren’t stored on the card; they’re shared only when the person shares their card.</p>
+  <div class="panel">${draft.asks.map((a,i)=>`<div class="row"><input type="checkbox" data-ask="${i}" ${a.on?'checked':''}><div class="grow" data-go="CT3Q:${i}"><div>${a.n}</div><div class="small">${{Name:'Text',Picture:'Image, cropped square',Email:'Checked as an email address',Phone:'Checked as a phone number',Address:'Street, city, postcode',Text:'Text',Date:'Date'}[a.k]}</div></div><span class="chev" data-go="CT3Q:${i}">›</span></div>`).join('')}${row('<span class="link">+ Ask for something else</span>','','CT3Q:new')}</div></div>${pin(B('Next','CT4'))}`);
+def('CT3Q',{area:'Card types (new)',title:'2b · Ask for something',pri:'New',uc:['UC49'],notes:['Each kind brings its own input and validation (email format, phone number, image crop). Always optional for the recipient.']},
+ (p)=>{const a=draft.asks[+p[0]]||{n:'',k:'Text'};const kinds=[['Text','Any text'],['Email','Must look like name@example.org'],['Phone','Must be a phone number; country code added'],['Picture','An image, cropped square, shown small on the card'],['Address','Street, city and postcode, in separate boxes'],['Date','A date, e.g. a birthday']];
+ return `${bar(p[0]==='new'?'Ask for something':'Edit request')}<div class="pad"><label class="f">What to call it</label><input type="text" value="${esc(a.n)}" placeholder="e.g. Emergency contact">
+  <label class="f">Kind</label>${kinds.map(([k,d])=>`<label class="opt"><input type="radio" name="k" ${a.k===k||(a.k==='Name'&&k==='Text')?'checked':''}><span><b>${k}</b><br><span class="small">${d}</span></span></label>`).join('')}
+  <label class="f">Why you’re asking (shown to them)</label><input type="text" placeholder="So we can reach you about meetings"></div>${pin(B('Save','CT3'))}`});
+def('CT3F',{area:'Card types (new)',title:'2a · Add or edit a detail',pri:'New',uc:['UC49'],notes:['Kinds map to the field type system (text with pattern, choice → text regex, date, yes/no, number).','“Can be changed by” → that field’s update_policy. The vote option is left out for now.']},
+ (p)=>{const f=draft.fields[+p[0]]||{n:'',k:'Text',req:false,who:'Organizers'};return `${bar(p[0]==='new'?'Add a detail':'Edit detail')}<div class="pad">
+  <label class="f">Name</label><input type="text" value="${esc(f.n)}" ${f.locked?'disabled':''}>
+  <label class="f">Kind</label><div class="seg">${['Text','Choice','Date','Yes/no','Number'].map(k=>`<span class="${f.k.startsWith(k)?'on':''}">${k}</span>`).join('')}</div>
+  ${f.k.startsWith('Choice')?'<label class="f">Choices</label><input type="text" value="North, South, Downtown" disabled>':''}
+  <label class="opt"><input type="checkbox" ${f.req?'checked':''} ${f.locked?'disabled':''}> Every card must have this</label>
+  <label class="f">Who can change it after the card is given?</label>
+  ${['Nobody (set once)','Whoever gave the card','Anyone with an Organizer card','The holder'].map((x,i)=>`<label class="opt"><input type="checkbox" ${(i===2)?'checked':''}> ${x}</label>`).join('')}
+  ${later('a vote of holders of a card type you choose can change this detail.')}</div>${pin(B('Save detail','CT3'))}`});
+def('CT4',{area:'Card types (new)',title:'3 · What it unlocks',pri:'New',uc:['UC51','UC53'],notes:['Sites → preferred_services (must confirm they accept card logins). Plain links depend on SG-1. Rooms → UC53.','Leave empty to inherit from the card type above (spec: inherit-with-replace).']},
+ ()=>`${bar('New card type')}<div class="pad">${ctSteps(3)}<h2 class="s">What does this card unlock?</h2>
+  <div class="panel">${draft.services.map(s=>row(`<span class="drag">⋮⋮</span> ${s.i} ${s.n}`,{login:'Site · holders log in with their card',link:'Plain link',room:'Members-only room'}[s.k],'CT4F')).join('')}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">${B('+ Site','CT4F','ghost sm')}${B('+ Link','CT4F','ghost sm')}${B('+ Room','R1','ghost sm')}</div>
+  <label class="opt"><input type="checkbox"> Also show everything Member cards unlock</label>
+  ${tiles(draft.services,{add:false,cid:'etu'})}</div>${pin(B('Next','CT6'))}`);
+def('CT4F',{area:'Card types (new)',title:'3a · Add a site or link',pri:'New',uc:['UC51'],notes:['A site is checked for card-login support before it shows; if it fails, offer to add it as a plain link.']},
+ ()=>`${bar('Add a site or link')}<div class="pad"><label class="f">Address</label><input type="text" value="https://forum.eastsidetenants.org">
+  <div class="ok">✓ This site accepts card logins. Holders will log in with their card.</div>
+  <label class="f">Name on the card</label><input type="text" value="Union forum"><label class="f">Icon</label><div style="display:flex;gap:8px">${['🗣','📘','💵','🏠','📅'].map(i=>`<span class="chip">${i}</span>`).join('')}<span class="chip">Upload…</span></div>
+  <label class="f">Short description (optional)</label><input type="text" value="Discuss building issues"></div>${pin(B('Add','CT4'))}`);
+def('CT5T',{area:'Card types (new)',title:'1a · Image rejected (has text)',pri:'New',uc:['SG-6']},
+ ()=>`${bar('Image')}<div class="pad"><div class="warn"><b>This image has words in it</b> (“GRAND OPENING”). Card backgrounds can’t include text, so the card’s name and status always come from the card itself.</div><p>Try a photo without signs or lettering, or pick a colour.</p></div>${pin(B('Choose another image','CT2'),B('Use a colour instead','CT2','ghost'))}`);
+def('CT6',{area:'Card types (new)',title:'4 · Who can give it',pri:'New',uc:['UC50','UC34','UC36'],
+ notes:['A plain list of card types → requester_predicate any_of issued_under_template. The card type being created can be one of them, so holders can pass it on. Field-matching logic is supported by the protocol but out of scope for the UX (review 2026-12-10).','“Who can receive it” → recipient_predicate. Links → allow_open_offers.','Vote-based granting left out (spec note added).']},
+ ()=>`${bar('New card type')}<div class="pad">${ctSteps(4)}<h2 class="s">Who can give this card?</h2>
+  <p class="small">People holding any of these cards:</p>${checks(draft.giveTypes,'giveTypes',['self','Organizer','Member']).replace('> <span>self<',`> <span>${esc(draft.name)} <span class="small">(this card type)</span><`)}
+  <label class="f">How they can give it</label>
+  <label class="opt"><input type="checkbox" ${draft.offers?'checked':''}> Offer to someone who already has a card</label>
+  <label class="opt"><input type="checkbox" data-set-bool="links" ${draft.links?'checked':''}> <span>Invite links <span class="small">(anyone with the link can accept, up to the limit)</span></span></label>
+  <label class="f">Who can receive it?</label><select data-bind="recv"><option ${draft.recv.startsWith('Anyone')?'selected':''}>Anyone they invite</option><option ${draft.recv.startsWith('Only')?'selected':''}>Only people who hold an ETU Member card</option></select>
+  ${later('let a vote of a group you choose (for example all Organizers) decide who gets this card. Not in this version.')}</div>${pin(B('Next','CT7'))}`);
+def('CT7',{area:'Card types (new)',title:'5 · Who can change and revoke it',pri:'New',uc:['UC46','UC44','UC50','UC58'],
+ notes:['Quiet revoke → revocation_permissions 8xx; “publicly revoke for causing harm” → 9xx. Holder giving up = 801.','Notes / endorsements / concerns → update_policy on an append-only notes field.','Who can change the card type itself (SG-3) moved out of the creation flow; it lives in Change a card type → Who can change this card type.','Vote-based updating and revocation left out (spec note added).']},
+ ()=>`${bar('New card type')}<div class="pad">${ctSteps(5)}<h2 class="s">Who can change or revoke these cards?</h2>
+  <h3 class="s">Add endorsements, notes and concerns</h3>${checks(draft.notes,'notes',['me','Organizer','Building rep']).replace('> <span>me<','> <span>Me<')}
+  <h3 class="s">Revoke a card (ended in good standing)</h3><p class="small">The card stops working. Other communities aren’t warned.</p>${checks(draft.quiet,'quiet',['me','holder','giver','Organizer']).replace('> <span>me<','> <span>Me<').replace('> <span>holder<','> <span>The holder (giving it up)<').replace('> <span>giver<','> <span>Whoever gave it<').replace('> <span>Organizer<','> <span>Anyone with an Organizer card<')}
+  <h3 class="s">Publicly revoke a card for causing harm</h3><p class="small">Anyone who checks the card sees why it was revoked.</p>${checks(draft.loud,'loud',['me','Organizer']).replace('> <span>me<','> <span>Me<').replace('> <span>Organizer<','> <span>Anyone with an Organizer card<')}
+  <p class="small">Details are changed by whoever you chose in step 2.</p>
+  ${later('let a vote of a group you choose update or revoke cards, instead of one person deciding. Not in this version.')}</div>${pin(B('Next','CT8'))}`);
+def('CT8',{area:'Card types (new)',title:'6 · Time limits',pri:'New',uc:['UC16','UC57'],notes:['Renewal period = a required “Valid until” detail refreshed with code 301. “Stop giving” = the card type’s valid_until (retire).']},
+ ()=>`${bar('New card type')}<div class="pad">${ctSteps(6)}<h2 class="s">How long do cards last?</h2>
+  ${[['0','Until revoked or given up'],['12','Renew every 12 months'],['24','Renew every 2 years'],['date','Until a date (e.g. an event)']].map(([k,l])=>`<label class="opt"><input type="radio" name="ex" data-set="expiry" value="${k}" ${draft.expiry===k?'checked':''}> ${l}</label>`).join('')}
+  <p class="small">Holders get a reminder a month before; anyone who can change the card can renew it.</p>
+  <label class="f">Stop giving out this card type on (optional)</label><input type="date"></div>${pin(B('Review','CT9'))}`);
+def('CT9',{area:'Card types (new)',title:'7 · Review in plain words',pri:'New',uc:['UC49'],notes:['Generated from the choices above; this is the screen to check comprehension in partner reviews.','Saving as draft keeps it local; nothing is published.']},
+ ()=>{const give=Object.keys(draft.giveTypes).filter(k=>draft.giveTypes[k]).map(k=>k==='self'?draft.name:k);const q={me:'you',holder:'the holder',giver:'whoever gave it',Organizer:'Organizers'};
+ return `${bar('Review')}<div class="pad">${ctSteps(7)}<h2 class="s">${esc(draft.name)}</h2>${face(draftCard(),{fine:'none'})}
+  <div class="panel" style="padding:8px 12px"><p>${esc(draft.desc)}</p>
+  <p>• <b>Given by</b> ${give.length?give.join(' and ')+' card holders':'nobody yet'}, ${draft.links?'by invite link or offer':'by offer only'}.</p>
+  <p>• <b>Received by</b> ${draft.recv.replace(/^Only/,'only').replace(/^Anyone/,'anyone')}.</p>
+  <p>• <b>Asks for</b> ${draft.asks.filter(a=>a.on).map(a=>a.n.toLowerCase()).join(', ')||'nothing'} (optional for them).</p>
+  <p>• <b>Each card says</b> ${draft.fields.map(f=>f.n).join(', ')}.</p>
+  <p>• <b>Unlocks</b> ${draft.services.map(s=>s.n).join(', ')}.</p>
+  <p>• <b>Revoked quietly by</b> ${Object.keys(draft.quiet).filter(k=>draft.quiet[k]).map(k=>q[k]).join(', ')}; <b>publicly for causing harm by</b> ${Object.keys(draft.loud).filter(k=>draft.loud[k]).map(k=>q[k]).join(', ')}.</p>
+  <p>• <b>Lasts</b> ${draft.expiry==='0'?'until revoked':draft.expiry==='date'?'until a set date':'12 months, then renewed'.replace('12',draft.expiry)}.</p></div>
+  <p>${A('Edit',`CT2`)} · ${A('See the technical version','CTJ')}</p></div>${pin(PK('Create card type','Sign in with your passkey?','CT10'),B('Save as draft','C2:etu','ghost'))}`});
+def('CTJ',{area:'Card types (new)',title:'Technical version (for reviewers)',pri:'New',uc:[],notes:['Not for members. Shows the policy JSON the editor would write, so you can check the mapping.']},
+ ()=>{const give=Object.keys(draft.giveTypes).filter(k=>draft.giveTypes[k]);const j={field_definitions:draft.fields.map(f=>({name:f.n.toLowerCase().replace(/ /g,'_'),type:f.k.startsWith('Date')?'date':'text',...(f.k.startsWith('Choice')?{regex:'^(North|South|Downtown)$'}:{}),required:f.req,update_policy:{issued_under_template:'<ETU Organizer policy>'}})).concat([{name:'notes',type:'append-only-array',item_type:'text',update_policy:{any_of:Object.keys(draft.notes).filter(k=>draft.notes[k]).map(k=>({issued_under_template:`<ETU ${k} policy>`}))}}]),
+  requester_predicate:{any_of:give.map(k=>({issued_under_template:k==='self'?'<this policy>':`<ETU ${k} policy>`}))},
+  'requested_profile (SG-7)':draft.asks.filter(a=>a.on).map(a=>a.k.toLowerCase()),
+  recipient_predicate:draft.recv.startsWith('Only')?{issued_under_template:'<ETU Member policy>'}:undefined,
+  allow_open_offers:draft.links, revocation_permissions:{'8xx':{any_of:[draft.quiet.holder&&{is_holder:true},draft.quiet.giver&&{is_issuer:true},draft.quiet.Organizer&&{issued_under_template:'<ETU Organizer policy>'}].filter(Boolean)},'9xx':{issued_under_template:'<ETU Organizer policy>'}},
+  preferred_services:draft.services.filter(s=>s.k==='login').map(s=>({origin:'https://forum.eastsidetenants.org',name:s.n})),
+  'resource_links (SG-1)':draft.services.filter(s=>s.k==='link').map(s=>({name:s.n})),
+  'card_face (SG-7)':{name:draft.name,description:draft.desc,logo:'<cid>',background:draft.face==='color'?{color:draft.color}:draft.face==='image'?{image:'<cid>'}:'stock'},
+  'update_authorizers (SG-3)':draft.managers};
+  return `${bar('Technical version')}<div class="pad"><pre style="font-size:10.5px;white-space:pre-wrap;background:#fff;border:1px solid var(--line);padding:8px;border-radius:6px">${esc(JSON.stringify(j,null,1))}</pre></div>`});
+def('CT10',{area:'Card types (new)',title:'Card type created',pri:'New',uc:['UC49'],notes:['Behind the scenes: the Organizer card authorizes a new policy card and the default press is approved (T1). None of that is named.']},
+ ()=>`${bar('',{back:false})}<div class="pad" style="padding-top:30px"><h2 class="s">${esc(draft.name)} card type is ready</h2><p>✓ Rules checked against Eastside Tenants Union’s</p><p>✓ Card type published</p><p>✓ Ready to give out</p>${face(draftCard(),{fine:'none'})}<p>You can now give ${esc(draft.name)} cards from your Organizer card.</p></div>${pin(B('Create an invite link','C5:etu'),B('Back to my card','C2:etu','ghost'))}`);
+def('CTE',{area:'Card types (new)',title:'Change a card type',pri:'New',uc:['UC55','UC51','UC57','UC58'],
+ notes:['Effect labels follow the spec: compliance is checked against the card type as it was when a card was given (policy_id snapshot); update/revoke rights and sites are read live.','So “who can give it” and “details” affect new cards only; sites, look, revoke rights apply to everyone now.']},
+ (p)=>{const n=decodeURIComponent(p[0]||'Member');return `${bar(n+' card type')}<div class="pad">${face({...CARDS.etu,type:n,name:'212 holders'},{fine:'none'})}
+  <p class="small"><span class="tag now">Everyone now</span> changes apply to all 212 cards right away. <span class="tag new">New cards</span> changes apply only to cards given from now on.</p>
+  <div class="panel">${row('Name and purpose <span class="tag now">Everyone now</span>','Member · Belongs to Eastside Tenants Union','CT2')}${row('Details on each card <span class="tag new">New cards</span>','Chapter, Building','CT3')}${row('What it unlocks <span class="tag now">Everyone now</span>','Union forum, Rep handbook, Dues','CT4')}${row('How it looks <span class="tag now">Everyone now</span>','Brick, ETU logo','CT2')}${row('Who can give it <span class="tag new">New cards</span>','Organizers · links and offers','CT6')}${row('Who can change and revoke <span class="tag now">Everyone now</span>','Organizers; holders can leave','CT7')}${row('Time limits','Until revoked','CT8')}</div>
+  <h3 class="s">Manage</h3><div class="panel">${row('Who can change this card type','You and Marisol Chen','CTM')}${row('Limits for card types others make','Chapter required','CTL')}${row('Members-only rooms','Building reps room','R1')}${row('<span style="color:var(--err)">Stop giving out this card type</span>','','CTR')}</div></div>`});
+def('CTEC',{area:'Card types (new)',title:'Confirm a change',pri:'New',uc:['UC55']},
+ ()=>`${bar('Confirm change')}<div class="pad"><h2 class="s">Add “Dues paid through” to Member cards?</h2><p><span class="tag new">New cards</span> Cards given from now on must include it.</p><p>The 212 existing cards stay valid without it. To add it to them, someone who can change details updates each card.</p></div>${pin(PK('Save change','Sign in with your passkey?','CTE:Member'),B('Cancel','CTE:Member','ghost'))}`);
+def('CTM',{area:'Card types (new)',title:'Who can change this card type',pri:'New',uc:['UC58'],notes:['SG-3: a list of people allowed to update the card type, so it never has to change hands.']},
+ ()=>`${bar('Who can change it')}<div class="pad"><p>These people can change everything about this card type, including this list.</p><div class="panel">${row('Lena O. (you)','Organizer')}${row('Marisol Chen','Organizer · <span class="link">Remove</span>')}${row('<span class="link">+ Add someone</span>','Pick from your contacts')}</div>
+  <label class="opt"><input type="checkbox"> Changes need two of these people to agree</label>${later('let a vote of all Organizers approve changes to this card type.')}</div>`);
+def('CTL',{area:'Card types (new)',title:'Limits for card types others make',pri:'Later',uc:['UC56'],notes:['Card name and logo rules need policy_creation to cover the card face (SG-7); today it only restricts field_definitions.','policy_creation.field_restrictions: required / prohibited details, with allowed values. Applies to anyone whose card comes from this card type.']},
+ ()=>`${bar('Limits for others')}<div class="pad"><p>People with <b>Organizer</b> cards can make their own card types. Every one they make must follow these rules.</p>
+  <div class="panel">${row('<b>Card name</b> must include “Eastside Tenants Union”')}${row('<b>Logo</b> must be <span class="avatar" style="display:inline-grid;width:24px;height:24px;font-size:8px;vertical-align:middle">ETU</span>','Upload a different required logo')}${row('<b>Chapter</b> must be included','Allowed: North, South, Downtown')}${row('<b>Home address</b> must not be included','Protects members’ privacy')}${row('<span class="link">+ Add a rule</span>')}</div>
+  <label class="opt"><input type="checkbox"> Don’t let Organizers make card types at all</label></div>`);
+def('CTR',{area:'Card types (new)',title:'Stop giving out this card type',pri:'Later',uc:['UC57']},
+ ()=>`${bar('Stop giving it out')}<div class="pad"><h2 class="s">Stop giving out Building rep cards?</h2><p>No new cards can be given after the date you pick. All invite links for it stop working.</p><p>The cards people already hold keep working until each one is revoked or ends.</p><label class="f">Stop on</label><input type="date" value="2026-12-31"></div>${pin(PK('Stop giving it out','Sign in with your passkey?','CTE:Member','danger'))}`);
+def('R1',{area:'Card types (new)',title:'Members-only room',pri:'Later',uc:['UC53','UC54']},
+ ()=>`${bar('New room')}<div class="pad"><label class="f">Room name</label><input type="text" value="Building reps room"><label class="f">Who can join</label>${['Building rep','Organizer','Member'].map((x,i)=>`<label class="opt"><input type="checkbox" ${i<2?'checked':''}> ${x} cards</label>`).join('')}
+  <label class="opt"><input type="checkbox"> Only if the card’s <b>Chapter</b> is <select style="width:auto"><option>Downtown</option></select></label></div>${pin(B('Create room','CT4'))}`);
+def('R2',{area:'Card detail',title:'Join a members-only room',pri:'P1',uc:['UC19']},
+ (p)=>`${bar('Members room')}<div class="pad"><h2 class="s">Members room</h2><p>Open to anyone with an ${CARDS[p[0]||'tool'].community} Member card. 48 people are in it.</p><p class="small">Others in the room see the name on your card: ${CARDS[p[0]||'tool'].name}.</p></div>${pin(PK('Join room','Sign in with your passkey?','M2:room'))}`);
+
+/* ===== MESSAGES ===== */
+def('M1',{area:'Messages',title:'Messages',pri:'P0',uc:['UC25','UC26','UC13','UC05','UC61','UC62'],
+ notes:['One group per card, drawn as the card; announcements sit at the top of their card’s group (review 2026-12-10).','Messages sit on white at ~86% opacity over the card colour. For an image card, the image fades into its dominant colour as the group grows.','Three messages per group, then “N more”.','Cards you don’t know: one box listing only the organizations.']},
+ ()=>{const grp=(c,msgs,extra)=>{const top=c.img?`background:linear-gradient(${c.bg}00 0, ${c.bg} 70px),url(${c.img}) top/cover`:`background:${c.bg}`;
+   return `<div class="cgroup" style="${top};background-color:${c.bg}"><div class="ch" style="color:${c.ink}" data-go="C2:${c.id}"><div class="logo">${c.logo}</div><div class="grow"><b>${c.community}</b><div style="font-size:12px;opacity:.9">${c.type}${extra?' · '+extra:''}</div></div></div><div class="cb">${msgs.slice(0,3).map(m=>`<div class="row" data-go="${m[2]}"><div class="grow"><div>${m[0]}</div><div class="small">${m[1]}</div></div></div>`).join('')}${msgs.length>3?`<span class="more" style="color:${c.ink}" data-go="M2:sam">${msgs.length-3} more</span>`:''}</div></div>`};
+ return `${bar('Messages',{right:`<span class="ic" data-go="M3">✎</span><span class="ic" data-go="M4">👥</span>`})}<div class="pad">
+  <div class="warn" data-go="S2A" style="cursor:pointer"><b>Someone started getting your cards back on a new phone.</b> Wasn’t you? Tap to stop it.</div>
+  ${grp({...CARDS.farm,img:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60"><rect width="160" height="60" fill="#7d8f45"/><circle cx="130" cy="18" r="10" fill="#e8d27a"/><path d="M0 45 Q40 25 80 42 T160 38 V60 H0z" fill="#4F5D23"/></svg>')},[
+    ['<span class="dot"></span> <b>📣 Announcement</b> · New · 9:12','Planting day moved to Sunday 9am','M2:ann'],
+    ['<span class="dot"></span> <b>Sam Rivera</b> · New · Tue','Can you lead Sunday’s planting?','M2:sam'],
+    ['Offer: Oakland Tool Library Member','From Jo Alvarez','J1:msg'],
+    ['Your card was updated','Sam Rivera endorsed your card','M2:update'],
+    ['Ana Torres · Mon','Thanks for the seeds!','M2:new'],
+    ['Ben Okoro · Sun','See you Saturday','M2:new']],'2 new')}
+  ${grp(CARDS.tool,[['<b>📣 Announcement</b> · Fri','Repair café is moved to the back room','M2:ann'],['Jo Alvarez · Thu','Your drill is due back Monday','M2:new']])}
+  ${grp(CARDS.etu,[['Marisol Chen · Mon','Board meeting Thursday','M2:marisol'],['New device wants to act for this card','Lena’s iPad · approve?','S3']])}
+  <div class="panel" data-go="MU" style="cursor:pointer;padding:10px 12px"><b>From cards you don’t know</b><div class="small">Metro Daily News · Bay Area Food Bank · Oakland Public Library</div></div></div>`});
+def('MU',{area:'Messages',title:'From cards you don’t know',pri:'P1',uc:['UC25']},
+ ()=>`${bar('Cards you don’t know')}<div class="pad"><div class="panel" style="padding:10px 12px"><div><b>Metro Daily News – Staff journalist</b> <span class="verified">✓</span></div><div class="small">via metrodailynews.com/newsroom › Staff journalist</div><p>Hi, I’m writing about community farms in Oakland…</p>
+  <div style="display:flex;gap:6px">${B('Reply','M2:press','sm')}${B('Ignore','M1','ghost sm')}${B('Report','M2R','ghost sm')}</div></div></div>`);
+def('M2',{area:'Messages',title:'Conversation',pri:'P0',uc:['UC30','UC31','UC32','UC33','UC14','UC13'],
+ links:[['Card update notice','M2:update'],['Sender later revoked','M2:removed']],
+ notes:['Reply, react (emoji picker), forward and report are icons. Your own messages: Edit, Delete (for me / for everyone), See edits.','Read receipts on for now (2026-11-28).']},
+ (p)=>{if(p[0]==='update')return `${bar('Your Maple Street Farm card')}<div class="pad"><div class="bubble"><div class="who">Sam Rivera · Farm coordinator</div>Endorsed your card: “Ran the spring planting day.”</div><p class="small">Shown in your card’s History.</p><div class="bubble"><div class="who">Sam Rivera</div>Added a concern: “Missed two shifts without notice.”</div><p>${A('Post your side','M2S')}</p></div>`;
+ if(p[0]==='removed')return `${bar('Dmitri Lowe')}<div class="pad"><div class="warn">Dmitri’s card was revoked on Nov 2 (ended in good standing). Messages sent before then were from a valid card.</div><div class="bubble"><div class="who">Dmitri Lowe · Oct 28 · ✓ valid when sent</div>Thanks for the seeds!</div></div>`;
+ return `${bar(p[0]==='sam'?'Sam Rivera':p[0]==='ann'?'Oakland Tool Library':'Conversation',{right:'<span class="ic" data-go="C11:sam">ⓘ</span>'})}<div class="pad">
+  <div class="bubble"><div class="who">${p[0]==='ann'?'Announcement · to 140 members':'Sam Rivera · Farm coordinator'}</div>${p[0]==='ann'?'Saturday repair café is moved to the back room.':'Can you lead Sunday’s planting? 9am.'}<div class="acts"><span class="ico" title="Reply">↩</span><span class="ico" title="React" data-modal="react">☺︎+</span><span class="ico" title="Forward">↪</span><span class="ico" title="Report" data-go="M2R">⚑</span></div></div>
+  <div class="bubble me"><div class="who">You · Lena Ortiz · edited</div>Yes! I’ll bring gloves.<div class="acts"><span>Edit</span><span data-modal="del">Delete</span><span>See edits</span></div></div>
+  <div class="small" style="text-align:right">Read 9:14</div></div>
+  <div class="pin" style="flex-direction:row"><input type="text" placeholder="Message"><button class="sendic" title="Send">➤</button></div>`});
+def('M2R',{area:'Messages',title:'Report a message',pri:'P1',uc:['UC31'],notes:['Shows exactly who receives the report: whoever manages the sender’s card type, here Priya Shah for Sam’s Farm coordinator card (review 2026-12-10). Reports aren’t anonymous.']},
+ ()=>`${bar('Report to Maple Street Farm')}<div class="pad"><p class="small">Your report goes to</p><div class="panel">${row('Priya Shah','Manages the card type Sam’s card comes from (Farm coordinator)',null,hs('Priya Shah',1))}</div>
+  <div class="warn">Reports aren’t anonymous: Priya will see you sent it. Sam isn’t told unless Priya decides to act.</div>
+  <label class="f">What’s wrong?</label>${['Harassment','Spam or scam','Pretending to be someone','Something else'].map(x=>`<label class="opt"><input type="radio" name="r"> ${x}</label>`).join('')}<textarea placeholder="Anything they should know"></textarea></div>${pin(B('Send report','M1','danger'))}`);
+def('M2S',{area:'Messages',title:'Post your side',pri:'P1',uc:['UC14'],notes:['Spec §5 P2 update dispute: a 4xx counter-statement visible alongside the original.']},
+ ()=>`${bar('Your side')}<div class="pad"><p>About: “Missed two shifts without notice.”</p><textarea style="min-height:120px">I was in hospital; I messaged Jo both times.</textarea><p class="small">Anyone who sees the concern will see your reply next to it.</p></div>${pin(PK('Post','Sign in with your passkey?','C3:farm'))}`);
+def('M3',{area:'Messages',title:'New message',pri:'P0',uc:['UC27','UC41','UC29','UC42'],notes:['Just “To”, which opens the contact list; messages can go to several contacts (this replaces the separate introduction flow).','“Make an announcement” sits at the top of the To list.']},
+ ()=>`${bar('New message')}<div class="pad"><label class="f">From</label><select><option>Maple Street Farm · Volunteer lead</option><option>Eastside Tenants Union · Organizer</option></select>
+  <div class="panel">${row('To','','M3T')}</div><textarea placeholder="Message" style="min-height:160px;margin-top:8px"></textarea></div>
+  <div class="pin" style="flex-direction:row;justify-content:flex-end"><button class="sendic" data-go="M1" title="Send">➤</button></div>`);
+def('M3T',{area:'Messages',title:'To: choose contacts',pri:'P0',uc:['UC27','UC41','UC29'],notes:['Pick one or several. Sending to two people who don’t know each other works as an introduction (UC29).']},
+ ()=>`${bar('To')}<div class="pad"><div class="panel">${row('<b>📣 Make an announcement</b>','','M3A')}</div><input type="text" placeholder="Search contacts">
+  <div class="small" style="margin-top:8px">Maple Street Farm</div>${[['Sam Rivera',1],['Ana Torres',0],['Ben Okoro',1]].map(([n,ph],i)=>`<label class="opt" style="align-items:center"><input type="checkbox" ${i==1?'checked':''}> ${hs(n,ph)} ${n}</label>`).join('')}
+  <div class="small">Eastside Tenants Union</div><label class="opt" style="align-items:center"><input type="checkbox" checked> ${hs('Marisol Chen',1)} Marisol Chen</label></div>${pin(B('Done · 2 people','M3'))}`);
+def('M3A',{area:'Messages',title:'Make an announcement: choose card types',pri:'P0',uc:['UC42'],notes:['Lists only card types this card may announce to. Recipient count always shown.']},
+ ()=>`${bar('Announce to')}<div class="pad"><p class="small">Everyone holding the card types you check will get it.</p>
+  <div class="small">Maple Street Farm</div><label class="opt"><input type="checkbox" checked> Member cards you gave <span class="small">· 22</span></label>
+  <div class="small">Eastside Tenants Union</div><label class="opt"><input type="checkbox"> Member <span class="small">· 212</span></label><label class="opt"><input type="checkbox"> Organizer <span class="small">· 14</span></label></div>${pin(B('Continue · 22 people','C9:farm'))}`);
+def('M4',{area:'Messages',title:'Contacts',pri:'P1',uc:['UC28'],notes:['Grouped by the community card you share with them, drawn like the card (as in Messages). Every card in a group chains to the same community’s card types and its confirmed web address (e.g. maplestreetfarm.org).','One person can appear under several cards. No directory by default (T7). Headshots show where people have added one.']},
+ ()=>{const g=(c,ppl)=>`<div class="cgroup" style="background:${c.bg}"><div class="ch" style="color:${c.ink}"><div class="logo">${c.logo}</div><div class="grow"><b>${c.community}</b><div style="font-size:12px;opacity:.9">${ppl.length} contact${ppl.length>1?'s':''}</div></div></div><div class="cb">${ppl.map(([n,ph,t])=>`<div class="row" data-go="M5:${n}">${hs(n,ph)}<div class="grow"><div>${n}</div><div class="small">${t}</div></div></div>`).join('')}</div></div>`;
+ return `${bar('Contacts',{right:'<span class="ic" data-go="M4A">+</span>'})}<div class="pad"><input type="text" placeholder="Search contacts">
+  ${g(CARDS.farm,[['Sam Rivera',1,'Farm coordinator'],['Ana Torres',0,'Member'],['Ben Okoro',1,'Member']])}
+  ${g(CARDS.tool,[['Jo Alvarez',1,'Librarian']])}
+  ${g(CARDS.etu,[['Marisol Chen',1,'Organizer']])}</div>`});
+def('M4A',{area:'Messages',title:'Add a contact',pri:'P1',uc:['UC28']},
+ ()=>`${bar('Add a contact')}<div class="pad"><p>Choose which card they’ll know you by.</p><select><option>Maple Street Farm · Volunteer lead</option></select><div class="qr" style="width:180px;height:180px"></div><p style="text-align:center">${A('Scan their code','M4')} · ${A('Send a link instead','M4')}</p></div>`);
+def('M5',{area:'Messages',title:'Contact detail (with steward actions)',pri:'P1',uc:['UC43','UC44','UC45','UC47','UC46'],
+ notes:['Steward actions appear only because the Volunteer lead card has update and revoke rights over cards it can see.','Restore = a successor card that supersedes the revoked one.']},
+ (p)=>{const n=decodeURIComponent(p[0]||'Ana Torres');const rev=n==='Dmitri Lowe';return `${bar(n)}<div class="pad">${face({...CARDS.farm,type:'Member',name:n},{fine:'full',dim:rev,verified:!rev})}
+  ${rev?'<div class="warn" style="background:#eee;color:var(--revoked)">Revoked Jun 2026 · ended in good standing</div>':''}${B('Message','M2:new','ghost')}
+  <div class="panel">${row('Invited by','Lena Ortiz (you) · Spring link','C11:jo')}${row('Your name for them: '+n,'Name chosen by them')}</div>
+  <h3 class="s">From your Volunteer lead card</h3><div class="panel">${rev?row('Restore this card','Gives them a new card that replaces the revoked one','M5R:'+n):row('Endorse','','M5E:endorse')+row('Add a note','','M5E:note')+row('Raise a concern','','M5E:concern')+row('Change details','Volunteer area','M5U')+row('<span style="color:var(--err)">Revoke card</span>','','M6:'+n)}</div></div>`});
+def('M5E',{area:'Messages',title:'Endorse / note / concern',pri:'P1',uc:['UC44']},
+ (p)=>{const k=p[0]||'endorse';return `${bar({endorse:'Endorse',note:'Add a note',concern:'Raise a concern'}[k])}<div class="pad"><p class="small">${{endorse:'Shows others you vouch for this card.',note:'Context for anyone who checks the card. Not good or bad.',concern:'A worry that isn’t a revocation. They’ll be told and can post their side.'}[k]}</p><textarea style="min-height:110px"></textarea></div>${pin(PK('Add to their card','Sign in with your passkey?','M5'))}`});
+def('M5U',{area:'Messages',title:'Change details',pri:'P1',uc:['UC45']},
+ ()=>`${bar('Change details')}<div class="pad"><label class="f">Volunteer area</label><select><option>Greenhouse</option><option>Orchard</option></select><label class="f">Community title</label><input type="text" value="Volunteer lead"><p class="small">Making someone a volunteer lead here changes their title only. To let them invite people, give them a Volunteer lead card.</p><label class="f">Message to them (optional)</label><textarea></textarea></div>${pin(PK('Save','Sign in with your passkey?','M5'))}`);
+def('M5R',{area:'Messages',title:'Restore a revoked card',pri:'P1',uc:['UC47']},
+ (p)=>`${bar('Restore')}<div class="pad"><h2 class="s">Give ${decodeURIComponent(p[0]||'Dmitri Lowe')} a new card?</h2><p>The old card stays revoked in its history. The new card says it replaces it, with your note.</p><label class="f">Note</label><textarea>Revoked by mistake during the summer cleanup.</textarea></div>${pin(PK('Send new card','Sign in with your passkey?','M5:'+(p[0]||'Dmitri%20Lowe')))}`);
+def('M6',{area:'Messages',title:'Revoke card (the T10 dialogue)',pri:'P0',uc:['UC46'],notes:['Never says remove, kick or ban. Lapsed eligibility is quiet (J5).','Choice maps to 8xx vs 9xx codes; effective date can be earlier.']},
+ (p)=>`${bar('Revoke card')}<div class="pad"><h2 class="s">What happened?</h2>
+  ${[['They’ve moved on or asked to leave','Ended in good standing · 800'],['They no longer qualify','Ended in good standing · 805'],['Their phone or card may be in someone else’s hands','Card may be compromised · 810'],['They got the card under false pretenses','Others are warned · 900'],['They’ve caused harm','Others are warned · 911']].map(([a,b],i)=>`<label class="opt"><input type="radio" name="w" ${i?'':'checked'}><span>${a}<br><span class="small">${b}</span></span></label>`).join('')}
+  <label class="f">Message to ${decodeURIComponent(p[0]||'Ana Torres')}</label><textarea>Thanks for everything this season.</textarea><p class="small">Things they signed before today stay valid.</p></div>${pin(PK('Revoke card','Sign in with your passkey?','C8:farm','danger'))}`);
+
+/* ===== SETTINGS ===== */
+def('S1',{area:'Settings',title:'Settings',pri:'P0',uc:['SG-5','UC09']},
+ ()=>`${bar('Settings')}<div class="pad"><div class="panel">${row('Names & profiles','2 names · 2 pictures · address','S1P')}</div>
+  <div class="panel">${row('Backup and recovery','✓ Backed up with your passkey','S2')}${row('Devices and apps','2 devices · 1 waiting','S3')}${row('Notifications','','S5')}${row('Card types you manage','3','CT0')}${row('Report a bug','','S4')}</div></div>`);
+def('S1P',{area:'Settings',title:'Names & profiles',pri:'P0',uc:['SG-5'],notes:['Profile info you can attach to a card: name, picture, address, phone and more. None of it is stored on a card; it’s sent with the card only when a card type requests it and you choose to share.','Several saved versions of each become the choices when you accept a card.']},
+ ()=>`${bar('Names & profiles')}<div class="pad"><p class="small">Add what you like. You choose, card by card, what each community sees.</p>
+  <h3 class="s">Names</h3><dl class="kv"><dt>Lena Ortiz</dt><dd class="small">Farm, Tool Library, Early Adopter</dd><dd>${A('Edit','S1P')}</dd><dt>Lena O.</dt><dd class="small">Tenants Union</dd><dd>${A('Edit','S1P')}</dd></dl>${A('+ Add a name','S1P')}
+  <h3 class="s">Pictures</h3><div style="display:flex;gap:10px"><div class="pic">👤</div><div class="pic">🙂</div><div class="pic add">+</div></div>
+  <h3 class="s">More about you</h3><dl class="kv"><dt>Address</dt><dd>4120 Maple St, Oakland</dd><dd>${A('Edit','S1P')}</dd><dt>Phone</dt><dd class="small">not added</dd><dd>${A('Add','S1P')}</dd><dt>Email</dt><dd class="small">not added</dd><dd>${A('Add','S1P')}</dd><dt>Pronouns</dt><dd>she/her</dd><dd>${A('Edit','S1P')}</dd></dl>
+  <h3 class="s">Shared with each card</h3><dl class="kv"><dt>Maple Street Farm</dt><dd>Lena Ortiz · 👤 · address</dd><dd>${A('Change','C3N:farm')}</dd><dt>Tool Library</dt><dd>Lena Ortiz · 👤</dd><dd>${A('Change','C3N:tool')}</dd><dt>Tenants Union</dt><dd>Lena O.</dd><dd>${A('Change','C3N:etu')}</dd></dl></div>`);
+def('S2',{area:'Settings',title:'Backup and recovery',pri:'P0',uc:['UC59','UC60','UC61','UC67']},
+ ()=>`${bar('Backup and recovery')}<div class="pad"><div class="ok">✓ Your cards are saved with your passkey.</div><div class="warn">Add a second backup so losing your phone doesn’t mean losing your cards.</div>
+  <div class="panel">${row('Add a security key','A small key you plug in or tap','S2K:key')}${row('Print a paper backup','Keep it somewhere safe','S2K:paper')}${row('Recovery alerts','Not set · add an email or a contact','S2K:alerts')}</div><p>${A('My card may be compromised','S2C')}</p></div>`);
+def('S2K',{area:'Settings',title:'Add a backup / recovery alerts',pri:'P0',uc:['UC59','UC67']},
+ (p)=>p[0]==='alerts'?`${bar('Recovery alerts')}<div class="pad"><p>If someone starts getting your cards back on a new phone, we’ll tell you here so you can stop it within 72 hours.</p><label class="f">Email</label><input type="text"><label class="f">Or a person you trust</label><input type="text" placeholder="Pick from contacts"></div>${pin(B('Save','S2'))}`
+  :`${bar(p[0]==='paper'?'Paper backup':'Security key')}<div class="pad"><p>${p[0]==='paper'?'We’ll make a page with a code to print. Anyone holding it can get your cards back, so keep it like a passport.':'Plug in or tap your security key when your phone asks.'}</p></div>${pin(PK(p[0]==='paper'?'Make my paper backup':'Add security key','Save a passkey for “My Cards”?','S2'))}`);
+def('S2A',{area:'Settings',title:'Recovery in progress (stop it)',pri:'P0',uc:['UC61']},
+ ()=>`${bar('Backup and recovery')}<div class="pad"><div class="warn"><b>Someone is getting your cards back on a new phone.</b><br>Started Dec 5, 8:40pm · finishes in 61 hours.</div><p>If this was you, you don’t need to do anything.</p></div>${pin(PK('This wasn’t me, stop it','Sign in with your passkey?','S2C','danger'),B('It was me','S2','ghost'))}`);
+def('S2C',{area:'Settings',title:'My card may be compromised',pri:'P1',uc:['UC64','UC63']},
+ ()=>`${bar('Something’s wrong')}<div class="pad"><h2 class="s">What happened?</h2><div class="panel">${row('I lost a phone or laptop','Turn off that device','S3')}${row('Someone may have used one of my cards','We’ll replace that card','S2C')}${row('All my cards may be in someone else’s hands','Replace every card; others are warned','S2C')}</div></div>`);
+def('S2X',{area:'Settings',title:'Get your cards back (new phone)',pri:'P0',uc:['UC60'],links:[['Waiting 72 hours','S2W']]},
+ ()=>`${bar('Get your cards back')}<div class="pad"><p>Use whatever you set up:</p><div class="panel">${row('My passkey','Synced from my old phone','C1')}${row('My security key','','C1')}${row('My paper backup','','C1')}${row('None of these','Ask your card granters; takes 72 hours','S2W')}</div></div>`);
+def('S2W',{area:'Settings',title:'Waiting (72 hours)',pri:'P0',uc:['UC60']},
+ ()=>`${bar('Getting your cards back')}<div class="pad"><h2 class="s">Your cards will be back on Dec 9 at 8:40pm</h2><p>We wait 72 hours so that, if this isn’t you, the real owner can stop it. Nothing is broken.</p><p class="small">Your old phone will get an alert, and so will your recovery contacts.</p></div>`);
+def('S3',{area:'Settings',title:'Devices and apps',pri:'P1',uc:['UC62','UC63']},
+ ()=>`${bar('Devices and apps')}<div class="pad"><div class="warn"><b>Lena’s iPad</b> wants to act for your Eastside Tenants Union card: read and send messages, log in to sites.<br><span class="small">Added Dec 6, 1:10pm</span></div><div style="display:flex;gap:6px">${PK('Approve','Sign in with your passkey?','S3','sm')}${B('Not me, deny','S3','ghost sm')}</div>
+  <h3 class="s">Your devices</h3><div class="panel">${row('This iPhone','All cards')}${row('Work laptop','Maple Street Farm · <span class="link">Turn off</span>')}</div><h3 class="s">App cards</h3><div class="panel">${row('Shift reminder bot','Can read Maple Street Farm announcements · <span class="link">Turn off</span>')}</div></div>`);
+def('S4',{area:'Settings',title:'Report a bug',pri:'P1',uc:[]},
+ ()=>`${bar('Report a bug')}<div class="pad"><textarea placeholder="What went wrong?" style="min-height:140px"></textarea><label class="opt"><input type="checkbox" checked> Include app version and screen (no card details)</label></div>${pin(B('Send','S1'))}`);
+def('S5',{area:'Settings',title:'Notifications',pri:'P1',uc:['UC09']},
+ ()=>`${bar('Notifications')}<div class="pad"><h3 class="s">By kind</h3>${['Announcements','Messages','Changes to my cards','Security alerts (always on)'].map((x,i)=>`<label class="opt"><input type="checkbox" checked ${i===3?'disabled':''}> ${x}</label>`).join('')}<h3 class="s">By card</h3>${Object.values(CARDS).map(c=>`<label class="opt"><input type="checkbox" checked> ${c.community}</label>`).join('')}</div>`);
+
+/* ===== MAP ===== */
+def('MAP',{area:'Overview',title:'Map of all screens',pri:'',uc:[],notes:['Every use case from Brief 02 (Hero, P0, P1, Later) maps to a screen; the coverage table is in the notes panel.']},
+ ()=>`${bar('All screens',{back:false})}<div class="pad">${Object.entries(groups()).map(([a,ids])=>`<h3 class="s">${a}</h3><div>${ids.map(id=>`<span class="chip" data-go="${id}">${id}</span>`).join('')}</div>`).join('')}</div>`);
+
+/* ---------------- Coverage ---------------- */
+const ALLUC = 'UC01 UC02 UC03 UC04 UC05 UC06 UC07 UC08 UC09 UC10 UC11 UC12 UC13 UC14 UC15 UC16 UC17 UC18 UC19 UC20 UC21 UC22 UC24 UC25 UC26 UC27 UC28 UC29 UC30 UC31 UC32 UC33 UC34 UC35 UC36 UC37 UC38 UC39 UC40 UC41 UC42 UC43 UC44 UC45 UC46 UC47 UC49 UC50 UC51 UC52 UC53 UC54 UC55 UC56 UC57 UC58 UC59 UC60 UC61 UC62 UC63 UC64 UC67 UC68'.split(' ');
+function coverage(){const m={};Object.values(S).forEach(s=>(s.uc||[]).forEach(u=>(m[u]=m[u]||[]).push(s.id)));return m}
+function groups(){const g={};Object.values(S).forEach(s=>{if(s.id==='MAP')return;(g[s.area]=g[s.area]||[]).push(s.id)});return g}
+
+/* ---------------- Router ---------------- */
+let cur=null;
+const stack=[];
+const mobile=()=>matchMedia('(max-width:760px)').matches;
+function go(r,push=true){if(!r)return;if(mobile()&&r==='MAP')r='C1';document.body.classList.remove('menu');document.getElementById('overlay').classList.remove('on');if(push&&cur&&cur!==r)stack.push(cur);cur=r;try{history.replaceState(null,'','#'+encodeURIComponent(r))}catch(e){}render()}
+function back(){let r=stack.pop()||'C1';if(mobile()&&r==='MAP')r=stack.pop()||'C1';go(r,false)}
+function render(){
+  const raw=cur||'MAP'; const [id,...p]=raw.split(':'); const s=S[id]||S.MAP; cur=raw;
+  const scr=document.getElementById('screen'), ph=document.getElementById('phone'); ph.querySelectorAll(':scope > .pin').forEach(x=>x.remove());
+  scr.innerHTML=s.fn(p); scr.scrollTop=0; const pe=scr.querySelector('.pin');
+  scr.className=pe?'':'nopin'; if(pe) ph.appendChild(pe);
+  document.getElementById('crumbt').textContent=`${s.id} · ${s.title}`;
+  document.querySelectorAll('#toc a').forEach(a=>a.classList.toggle('on',a.dataset.id===s.id));
+  const cov=coverage();
+  let n=`<h3>${s.id} · ${s.title}</h3><div class="meta">${s.area}${s.pri?' · '+s.pri:''}</div>`;
+  if(s.uc&&s.uc.length) n+=`<h4>Use cases</h4>${s.uc.map(u=>`<span class="uc">${u}</span>`).join('')}`;
+  if(s.notes) n+=`<h4>Notes</h4><ul>${s.notes.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  if(s.links) n+=`<h4>States and variants</h4><ul>${s.links.map(([l,t])=>`<li><span class="link" data-go="${t}">${l}</span></li>`).join('')}</ul>`;
+  if(s.id==='MAP'){const miss=ALLUC.filter(u=>!cov[u]);n+=`<h4>Use-case coverage</h4><p>${ALLUC.length-miss.length} of ${ALLUC.length} in-scope use cases have a screen.${miss.length?' Missing: '+miss.join(', '):''}</p><ul>${ALLUC.map(u=>`<li><span class="uc">${u}</span> ${(cov[u]||['—']).map(i=>`<span class="link" data-go="${i}">${i}</span>`).join(', ')}</li>`).join('')}</ul><h4>Out of scope</h4><p>UC48, UC65, UC66 (Brief 02). UC23 (sign or co-sign a statement) cut from this build: it reads like a vote (review 2026-12-10). Vote-based granting, updating and revocation: noted as coming in the spec.</p>`}
+  document.getElementById('notes').innerHTML=n;
+}
+function buildToc(f=''){
+  f=f.toLowerCase();const g=groups();let h=`<a href="#MAP" class="mapentry" data-id="MAP" data-go="MAP"><span class="id">MAP</span>All screens + coverage</a>`;
+  for(const [a,ids] of Object.entries(g)){const rows=ids.map(id=>S[id]).filter(s=>!f||(s.id+' '+s.title+' '+(s.uc||[]).join(' ')).toLowerCase().includes(f));
+    if(rows.length) h+=`<h2>${a}</h2>`+rows.map(s=>`<a href="#${s.id}" data-id="${s.id}" data-go="${s.id}"><span class="id">${s.id}</span>${s.title}${s.pri?`<span class="pri ${s.pri}">${s.pri}</span>`:''}</a>`).join('')}
+  document.getElementById('toc').innerHTML=h;
+}
+/* ---------------- Interaction ---------------- */
+const ov=document.getElementById('overlay');
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go],[data-back],[data-pk],[data-modal],[data-set],[data-color]');
+  if(!t)return;
+  if(t.dataset.back!==undefined){e.preventDefault();back();return}
+  if(t.dataset.pk){e.preventDefault();ov.innerHTML=`<div class="sheet"><div class="face">⌾</div><div class="q">${t.dataset.pk}</div><div class="small" style="margin-bottom:10px">Use Face ID to continue</div><button class="go" data-go="${t.dataset.next}">Continue</button><button class="alt" data-close>Other Options</button></div>`;ov.classList.add('on');return}
+  if(t.dataset.modal){const m=t.dataset.modal;ov.innerHTML=m==='decline'?`<div class="modal"><h3 style="margin-top:0">Decline this card?</h3><p>Jo won’t be told. The link stays open for others.</p>${B('Decline','C1')}<p></p><button class="btn ghost" data-close>Keep looking</button></div>`
+     :m==='react'?`<div class="modal"><div style="display:flex;justify-content:space-around;font-size:28px">${['👍','❤️','😂','🎉','🙏','😮'].map(x=>`<span data-close style="cursor:pointer">${x}</span>`).join('')}<span data-close style="cursor:pointer;font-size:20px">＋</span></div></div>`
+     :m==='del'?`<div class="modal"><h3 style="margin-top:0">Delete this message?</h3><button class="btn ghost" data-close>Delete for me</button><p></p><button class="btn danger" data-close>Delete for everyone</button><p class="small">Everyone else sees “Message deleted”. People may have read it already.</p><button class="btn ghost" data-close>Cancel</button></div>`
+     :`<div class="modal"><h3 style="margin-top:0">Name for this site</h3><label class="opt"><input type="radio" name="x" checked> Lena Ortiz</label><label class="opt"><input type="radio" name="x"> Lena O.</label><label class="opt"><input type="radio" name="x"> Use a new name</label><p class="small">Only this site sees it.</p><button class="btn" data-close>Done</button></div>`;ov.classList.add('on');return}
+  if(t.dataset.set!==undefined&&t.dataset.v!==undefined){draft[t.dataset.set]=t.dataset.v;render();return}
+  if(t.dataset.color){draft.color=t.dataset.color;draft.ink=t.dataset.ink;render();return}
+  if(t.dataset.go){e.preventDefault();ov.classList.remove('on');go(t.dataset.go)}
+});
+ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))ov.classList.remove('on')});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.obj){draft[t.dataset.obj][t.dataset.k]=t.checked}
+  if(t.dataset.setBool){draft[t.dataset.setBool]=t.checked}
+  if(t.dataset.set&&t.type==='radio'){draft[t.dataset.set]=t.value}
+  if(t.dataset.bind){draft[t.dataset.bind]=t.value}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ask!==undefined){draft.asks[+t.dataset.ask].on=t.checked}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.bind){draft[t.dataset.bind]=t.value;document.querySelectorAll('#screen .card .ct').forEach(x=>x.textContent=(t.dataset.bind==='name'?t.value:draft.name)+' · Their name')}
+  if(t.dataset.live){document.querySelectorAll(`[data-show="${t.dataset.live}"]`).forEach(x=>x.textContent=t.value||'…')}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.navsel&&t.value==='__new'){go(t.dataset.navsel)}});
+document.getElementById('filter').addEventListener('input',e=>{buildToc(e.target.value);render()});
+window.addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==cur)go(h)});
+cur=decodeURIComponent(location.hash.slice(1))||(mobile()?'C1':'MAP');if(mobile()&&cur==='MAP')cur='C1';
+buildToc();render();
+</script>
+</body>
+</html>

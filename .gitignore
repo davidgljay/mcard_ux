@@ -1,3 +1,6 @@
 
 # Downloaded test recordings (private; never commit)
 recordings/
+
+# Built by ux-harness/build.sh (never commit)
+ux-harness/public/walkthrough/

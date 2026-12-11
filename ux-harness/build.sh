@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds everything the Pages project serves into public/:
 #   - the wallet prototype, exported for the web under /prototype (opened with ?test=1 by the harness)
+#   - the full wireframe walkthrough copied from ../walkthrough under /walkthrough
 #   - rrweb (recorder) and rrweb-player (admin replay) copied into public/vendor
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -14,5 +15,8 @@ mkdir -p "$here/public/vendor"
 cp "$here/node_modules/rrweb/dist/rrweb.umd.min.cjs" "$here/public/vendor/rrweb.min.js"
 cp "$here/node_modules/rrweb-player/dist/rrweb-player.umd.min.cjs" "$here/public/vendor/rrweb-player.min.js"
 cp "$here/node_modules/rrweb-player/dist/style.css" "$here/public/vendor/rrweb-player.css"
+# The full wireframe walkthrough (one static file) under /walkthrough
+rm -rf "$here/public/walkthrough" && mkdir -p "$here/public/walkthrough"
+cp "$here/../walkthrough/index.html" "$here/public/walkthrough/index.html"
 node "$here/scripts/copy.mjs"
 echo "Built public/"

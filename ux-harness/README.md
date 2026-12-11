@@ -5,12 +5,12 @@ Plans and setup guide live in the card_protocol repo: `plans/ux-test-harness-*.m
 
 ```
 src/worker.js      Worker entry: routes /api/* to the handlers and /t/<token> to the test page; everything else is a static file
-public/            static pages: test page, admin (/admin), prototype + vendor (built)
+public/            static pages: test page, admin (/admin), prototype, walkthrough + vendor (built)
 functions/api/     request handlers: session/* (participant uploads) and admin/* (Access-protected)
 lib/               shared server code: emails, admin check, R2 helpers
 migrations/        D1 schema
 scripts/copy.mjs   COPY.md → public/copy.json + lib/copy.json
-build.sh           builds the prototype in test mode into public/prototype, copies rrweb, builds copy
+build.sh           builds the prototype in test mode into public/prototype, copies ../walkthrough to public/walkthrough, copies rrweb, builds copy
 ```
 
 ## Run locally
